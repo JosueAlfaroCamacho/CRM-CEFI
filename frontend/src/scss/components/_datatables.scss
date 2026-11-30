@@ -1,0 +1,197 @@
+// DataTables Component Styles
+// Uses .dashboard-wrapper ancestor for specificity over DataTables defaults
+
+.dataTables_wrapper {
+  .dataTables_length,
+  .dataTables_filter,
+  .dataTables_info,
+  .dataTables_paginate {
+    margin: 20px 0;
+  }
+
+  .dataTables_filter {
+    text-align: right;
+
+    input {
+      margin-left: 0.5em;
+      display: inline-block;
+      width: auto;
+    }
+  }
+}
+
+.dashboard-wrapper table.dataTable {
+  background-color: #fff;
+  width: 100%;
+  margin: 0;
+
+  thead {
+    background-color: #fff;
+
+    th {
+      background-color: #fff;
+      border-bottom: 2px solid #e6e6f2;
+      font-weight: 700;
+      color: #3d405c;
+      padding: 16px 30px;
+    }
+  }
+
+  tbody {
+    background-color: #fff;
+
+    tr {
+      background-color: #fff;
+
+      &:hover {
+        background-color: #f8f9fa;
+      }
+
+      &.odd,
+      &.even {
+        background-color: #fff;
+      }
+
+      td {
+        background-color: transparent;
+        padding: 16px 30px;
+        border-bottom: 1px solid #e6e6f2;
+        color: #71748d;
+      }
+    }
+  }
+
+  &.table-striped tbody tr {
+    &.odd {
+      background-color: #fff;
+    }
+
+    &.even {
+      background-color: #f8f9fa;
+    }
+  }
+
+  &.table-hover tbody tr:hover {
+    background-color: #f0f0f8;
+  }
+}
+
+.dataTables_wrapper {
+  .dataTables_paginate {
+    .paginate_button {
+      padding: 0.5em 1em;
+      margin-left: 2px;
+      border: 1px solid #ddd;
+      background-color: #fff;
+      color: #333;
+
+      &:hover {
+        background-color: #f8f9fa;
+        border-color: #999;
+      }
+
+      &.current {
+        background-color: $primary;
+        color: #fff;
+        border-color: $primary;
+
+        &:hover {
+          background-color: darken($primary, 10%);
+        }
+      }
+
+      &.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  table.dataTable thead .sorting,
+  table.dataTable thead .sorting_asc,
+  table.dataTable thead .sorting_desc {
+    cursor: pointer;
+    position: relative;
+
+    &:after {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      display: block;
+      font-family: 'Font Awesome 5 Free';
+      opacity: 0.5;
+    }
+  }
+
+  table.dataTable thead .sorting:after {
+    content: "\f0dc";
+    opacity: 0.2;
+  }
+
+  table.dataTable thead .sorting_asc:after {
+    content: "\f0de";
+  }
+
+  table.dataTable thead .sorting_desc:after {
+    content: "\f0dd";
+  }
+}
+
+// Responsive DataTable
+table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control,
+table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control {
+  position: relative;
+  padding-left: 30px;
+  cursor: pointer;
+
+  &:before {
+    top: 50%;
+    left: 5px;
+    height: 1em;
+    width: 1em;
+    margin-top: -9px;
+    display: block;
+    position: absolute;
+    color: $primary;
+    border: 2px solid $primary;
+    border-radius: 1em;
+    box-shadow: 0 0 3px #444;
+    box-sizing: content-box;
+    text-align: center;
+    text-indent: 0;
+    font-family: 'Courier New', Courier, monospace;
+    line-height: 1em;
+    content: '+';
+    background-color: #fff;
+  }
+}
+
+table.dataTable.dtr-inline.collapsed > tbody > tr.parent > td.dtr-control:before,
+table.dataTable.dtr-inline.collapsed > tbody > tr.parent > th.dtr-control:before {
+  content: '-';
+  background-color: $primary;
+  color: #fff;
+}
+
+.dt-buttons {
+  margin-bottom: 20px;
+
+  .btn {
+    margin-right: 5px;
+  }
+}
+
+.dashboard-wrapper .table-responsive {
+  background-color: #fff;
+
+  table {
+    background-color: #fff;
+  }
+}
+
+.dashboard-wrapper .card-body {
+  .table,
+  table {
+    background-color: #fff;
+  }
+}

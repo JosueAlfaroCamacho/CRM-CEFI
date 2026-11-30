@@ -1,0 +1,58 @@
+// Variables
+@use "variables" as *;
+
+// Font imports
+// No web font is loaded. $font-family-base resolves to 'Circular Std' with a
+// full system-font fallback, so nothing needs fetching. A Google Fonts
+// @import for Inter used to sit here: a third-party request (and GDPR
+// exposure) for a family no stylesheet ever referenced.
+
+// Bootstrap 5 (must use @import — Bootstrap hasn't migrated to @use yet)
+@import "../../node_modules/bootstrap/scss/bootstrap";
+
+// FontAwesome
+@import "../../node_modules/@fortawesome/fontawesome-free/css/all.min.css";
+
+// Core layouts (must use @import after Bootstrap @import — @use must precede all @import)
+@import "layouts/layout";
+@import "layouts/sidebar";
+@import "layouts/header";
+@import "layouts/footer";
+
+// Components
+@import "components/cards";
+@import "components/badges";
+@import "components/buttons";
+@import "components/charts";
+@import "components/datatables";
+@import "components/multiselect";
+
+// Pages
+@import "pages/dashboard";
+@import "pages/influencer";
+@import "pages/influencer-finder";
+@import "pages/influencer-profile";
+@import "pages/calendar";
+@import "pages/chat";
+@import "pages/settings";
+@import "pages/users";
+@import "pages/timeline";
+@import "pages/ecommerce";
+@import "pages/products";
+@import "pages/product-single";
+@import "pages/checkout";
+
+// Utilities
+@import "utilities/scrollbar";
+
+// Accessibility: respect reduced motion preference
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

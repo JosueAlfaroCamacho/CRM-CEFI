@@ -1,0 +1,58 @@
+{
+  "name": "concept-modern",
+  "version": "5.0.1",
+  "description": "Concept - Modern Bootstrap 5 Admin Dashboard Template",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/fix-paths-universal.js",
+    "preview": "vite preview",
+    "clean": "rm -rf dist",
+    "lint": "eslint 'src/**/*.js' --fix",
+    "format": "prettier --write 'src/**/*.{js,html,hbs,scss,css,json}'",
+    "lint:check": "eslint 'src/**/*.js'",
+    "format:check": "prettier --check 'src/**/*.{js,html,hbs,scss,css,json}'",
+    "lint:html": "npm run build --silent && html-validate \"dist/**/*.html\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.7",
+    "html-validate": "^11.21.1",
+    "prettier": "^3.10.1",
+    "sass": "^1.108.2",
+    "terser": "^5.51.2",
+    "vite": "^8.3.8",
+    "vite-plugin-handlebars": "^2.0.3"
+  },
+  "overrides": {
+    "vite-plugin-handlebars": {
+      "esbuild": "^0.25.0"
+    },
+    "js-yaml": "^4.1.1"
+  },
+  "dependencies": {
+    "@fortawesome/fontawesome-free": "^7.3.1",
+    "@fullcalendar/bootstrap5": "^6.1.20",
+    "@fullcalendar/core": "^6.1.20",
+    "@fullcalendar/daygrid": "^6.1.22",
+    "@fullcalendar/interaction": "^6.1.22",
+    "@fullcalendar/list": "^6.1.22",
+    "@fullcalendar/timegrid": "^6.1.22",
+    "@popperjs/core": "^2.11.8",
+    "bootstrap": "^5.3.9",
+    "chart.js": "^4.6.1",
+    "datatables.net": "^3.1.5",
+    "datatables.net-bs5": "^3.1.5",
+    "datatables.net-buttons": "^4.1.3",
+    "datatables.net-buttons-bs5": "^4.1.3",
+    "datatables.net-responsive": "^4.1.1",
+    "datatables.net-responsive-bs5": "^4.1.1",
+    "jszip": "^3.10.2",
+    "quill": "2.0.2",
+    "sortablejs": "^1.15.7",
+    "tom-select": "^2.7.0"
+  },
+  "license": "MIT"
+}

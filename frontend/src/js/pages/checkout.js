@@ -1,0 +1,214 @@
+import { logger } from '../utils/logger.js';
+import { showToast } from '../utils/toast.js';
+import { setLoading, resetLoading } from '../utils/button-loading.js';
+
+// Checkout Page functionality
+export function initializeCheckout() {
+  // Form validation
+  initializeFormValidation();
+
+  // Payment method handling
+  handlePaymentMethodChange();
+
+  // Promo code
+  handlePromoCode();
+
+  // Card number formatting
+  initializeCardFormatting();
+
+  // Checkout steps
+  initializeCheckoutSteps();
+}
+
+// Initialize form validation
+function initializeFormValidation() {
+  const forms = document.querySelectorAll('form');
+
+  forms.forEach((form) => {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+
+      if (form.checkValidity()) {
+        // Process form
+        logger.info('Form is valid');
+      }
+
+      form.classList.add('was-validated');
+    });
+  });
+}
+
+// Handle payment method changes
+function handlePaymentMethodChange() {
+  const paymentRadios = document.querySelectorAll('input[name="paymentMethod"]');
+
+  paymentRadios.forEach((radio) => {
+    radio.addEventListener('change', function () {
+      // Hide all payment forms
+      document.getElementById('creditCardForm').style.display = 'none';
+      document.getElementById('paypalForm').style.display = 'none';
+      document.getElementById('applePayForm').style.display = 'none';
+
+      // Show selected payment form
+      switch (this.id) {
+        case 'creditCard':
+          document.getElementById('creditCardForm').style.display = 'block';
+          break;
+        case 'paypal':
+          document.getElementById('paypalForm').style.display = 'block';
+          break;
+        case 'applePay':
+          document.getElementById('applePayForm').style.display = 'block';
+          break;
+      }
+    });
+  });
+}
+
+// Handle promo code
+function handlePromoCode() {
+  const promoButton = document.querySelector('#promoCode + button');
+  if (promoButton) {
+    promoButton.addEventListener('click', () => {
+      const promoCode = document.getElementById('promoCode').value;
+
+      if (promoCode) {
+        // Simulate promo code validation
+        if (promoCode.toUpperCase() === 'SAVE10') {
+          applyDiscount(10);
+          showToast('Promo code applied! 10% discount', 'success');
+        } else {
+          showToast('Invalid promo code', 'error');
+        }
+      }
+    });
+  }
+}
+
+// Apply discount
+function applyDiscount(percentage) {
+  const subtotal = 1648.0;
+  const discount = subtotal * (percentage / 100);
+  const _newTotal = subtotal - discount + 15.0 + 149.67; // Including shipping and tax
+
+  // Update UI (in real app, would recalculate properly)
+  logger.info(`Applied ${percentage}% discount: -$${discount.toFixed(2)}`);
+}
+
+// Initialize card number formatting
+function initializeCardFormatting() {
+  const cardNumberInput = document.getElementById('cardNumber');
+  const expiryInput = document.getElementById('expiry');
+  const cvvInput = document.getElementById('cvv');
+
+  if (cardNumberInput) {
+    cardNumberInput.addEventListener('input', (e) => {
+      const value = e.target.value.replace(/\s/g, '');
+      const formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+      e.target.value = formattedValue;
+
+      // Detect card type
+      detectCardType(value);
+    });
+  }
+
+  if (expiryInput) {
+    expiryInput.addEventListener('input', (e) => {
+      let value = e.target.value.replace(/\D/g, '');
+      if (value.length >= 2) {
+        value = `${value.substring(0, 2)}/${value.substring(2, 4)}`;
+      }
+      e.target.value = value;
+    });
+  }
+
+  if (cvvInput) {
+    cvvInput.addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/\D/g, '').substring(0, 4);
+    });
+  }
+}
+
+// Detect card type
+function detectCardType(number) {
+  const cardIcons = document.querySelectorAll('.input-group-text i');
+
+  // Reset all icons
+  cardIcons.forEach((icon) => {
+    icon.style.opacity = '0.3';
+  });
+
+  // Detect and highlight card type
+  if (number.startsWith('4')) {
+    // Visa
+    document.querySelector('.fa-cc-visa').style.opacity = '1';
+  } else if (number.startsWith('5') || number.startsWith('2')) {
+    // Mastercard
+    document.querySelector('.fa-cc-mastercard').style.opacity = '1';
+  } else if (number.startsWith('3')) {
+    // Amex
+    document.querySelector('.fa-cc-amex').style.opacity = '1';
+  }
+}
+
+// Initialize checkout steps
+function initializeCheckoutSteps() {
+  const steps = document.querySelectorAll('.step');
+  const currentStep = 1; // Starting at shipping
+
+  // Add click handlers for completed steps
+  steps.forEach((step, index) => {
+    if (step.classList.contains('active') && index < currentStep) {
+      step.style.cursor = 'pointer';
+      step.addEventListener('click', () => {
+        goToStep(index);
+      });
+    }
+  });
+}
+
+// Go to specific step
+function goToStep(stepIndex) {
+  logger.info('Going to step:', stepIndex);
+  // In real app, would handle step navigation
+}
+
+// Complete order — bound to checkout button via event delegation instead of global
+function completeOrder(event) {
+  const shippingForm = document.getElementById('shippingForm');
+  const isValid = shippingForm.checkValidity();
+
+  if (!isValid) {
+    shippingForm.classList.add('was-validated');
+    showToast('Please fill in all required fields', 'error');
+    return;
+  }
+
+  const button = event ? event.target : document.querySelector('.btn-checkout');
+  setLoading(button, 'Processing...');
+
+  setTimeout(() => {
+    resetLoading(button);
+    showToast('Order completed successfully!', 'success');
+
+    setTimeout(() => {
+      window.location.href = '/';
+    }, 2000);
+  }, 2000);
+}
+
+// Bind completeOrder via event delegation
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.btn-checkout') || e.target.closest('[onclick*="completeOrder"]')) {
+    e.preventDefault();
+    completeOrder(e);
+  }
+});
+
+// Initialize on DOM ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeCheckout);
+} else {
+  initializeCheckout();
+}
