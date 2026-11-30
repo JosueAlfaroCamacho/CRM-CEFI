@@ -1,17 +1,17 @@
 {
-  "name": "concept-modern",
-  "version": "5.0.1",
-  "description": "Concept - Modern Bootstrap 5 Admin Dashboard Template",
+  "name": "cefi-smart-closer-frontend",
+  "version": "0.1.0",
+  "description": "CEFI Smart Closer — CRM Web para el Centro de Enseñanza y Formación Integral",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/fix-paths-universal.js",
     "preview": "vite preview",
     "clean": "rm -rf dist",
-    "lint": "eslint 'src/**/*.js' --fix",
-    "format": "prettier --write 'src/**/*.{js,html,hbs,scss,css,json}'",
-    "lint:check": "eslint 'src/**/*.js'",
-    "format:check": "prettier --check 'src/**/*.{js,html,hbs,scss,css,json}'",
+    "lint": "eslint src --fix",
+    "format": "prettier --write \"src/**/*.{js,html,hbs,scss,css,json}\"",
+    "lint:check": "eslint src",
+    "format:check": "prettier --check \"src/**/*.{js,html,hbs,scss,css,json}\"",
     "lint:html": "npm run build --silent && html-validate \"dist/**/*.html\""
   },
   "devDependencies": {

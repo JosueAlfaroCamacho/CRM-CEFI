@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {{> layouts/head pageTitle="Talleres por Programa" }}
+</head>
+<body>
+    <div class="dashboard-main-wrapper">
+        {{> layouts/header }}
+        {{> layouts/sidebar activePage="estudiantes-talleres" }}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrativo,direccion,administrador">
+                {{> components/module-placeholder
+                    section="Estudiantes e IMAS"
+                    title="Control de Talleres por Programa"
+                    moduleCode="M05"
+                    owner="Diego Quirós"
+                    branch="feat/talleres-asistencia"
+                    hus="HU-05-01 a HU-05-04"
+                    priority="Should (Ola 2)"
+                    rolesText="Personal administrativo (CRUD y asistencia), Dirección y Administrador (consulta)"
+                    jsPath="src/js/pages/estudiantes/talleres.js"
+                    summary="Programación flexible de talleres prácticos por programa y grupo, control de cupo, facilitador y registro de asistencia."
+                    scopeDetail="Valida que el estudiante tenga matrícula vigente en el grupo del taller (HU-09-01), no asume ausencia si aún no se registra asistencia, bloquea cancelación si ya existe asistencia registrada y alimenta el cálculo de riesgo de deserción (HU-15-01)."
+                }}
+            </div>
+            {{> layouts/footer }}
+        </div>
+    </div>
+
+    {{> layouts/scripts }}
+</body>
+</html>

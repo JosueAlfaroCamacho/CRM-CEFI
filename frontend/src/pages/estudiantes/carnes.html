@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {{> layouts/head pageTitle="Carnés de Estudiante" }}
+</head>
+<body>
+    <div class="dashboard-main-wrapper">
+        {{> layouts/header }}
+        {{> layouts/sidebar activePage="estudiantes-carnes" }}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrativo,administrador">
+                {{> components/module-placeholder
+                    section="Estudiantes e IMAS"
+                    title="Generación de Carnés de Estudiante"
+                    moduleCode="M07"
+                    owner="Diego Quirós"
+                    branch="feat/carnes-estudiante"
+                    hus="HU-07-01 a HU-07-05"
+                    priority="Should (Ola 2)"
+                    rolesText="Personal administrativo (generar, vista previa y descargar), Administrador (consulta)"
+                    jsPath="src/js/pages/estudiantes/carnes.js"
+                    summary="Generación semiautomática de carnés listos para imprimir a partir del registro oficial de matrícula, con fotografía y plantilla por programa."
+                    scopeDetail="Incluye vista previa obligatoria antes de emitir (HU-07-02), validación de vigencia y alerta de regeneración si cambiaron datos del estudiante, carga validada de fotografía, descarga individual y generación masiva por grupo (HU-07-05). Usa el logo oficial /assets/brand/logo-cefi-parauniversitario.png."
+                }}
+            </div>
+            {{> layouts/footer }}
+        </div>
+    </div>
+
+    {{> layouts/scripts }}
+</body>
+</html>
