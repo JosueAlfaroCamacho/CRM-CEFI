@@ -1,203 +1,125 @@
-<a class="visually-hidden-focusable skip-link" href="#main-content">Skip to main content</a>
+<a class="visually-hidden-focusable skip-link" href="#main-content">Ir al contenido principal</a>
 <div class="dashboard-header">
-    <nav class="navbar navbar-expand fixed-top" aria-label="Main navigation">
+    <nav class="navbar navbar-expand fixed-top" aria-label="Navegación principal">
         <div class="container-fluid">
-            <!-- Mobile Sidebar Toggle -->
-            <button class="navbar-toggler sidebar-toggler me-3 d-lg-none" type="button" aria-label="Toggle sidebar">
+            <!-- Botón menú móvil -->
+            <button class="navbar-toggler sidebar-toggler me-2 d-lg-none" type="button" aria-label="Abrir menú lateral">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
-            <!-- Brand -->
-            <a class="navbar-brand" href="index.html">Concept</a>
+            <!-- Marca CEFI Smart Closer -->
+            <a class="navbar-brand" href="/index.html">
+                <img src="/assets/brand/logo-cefi.png" alt="Logo CEFI" class="cefi-navbar-logo">
+                <span class="cefi-brand-text">
+                    <span class="cefi-brand-title">CEFI SMART CLOSER</span>
+                    <span class="cefi-brand-subtitle d-none d-sm-block">CRM Parauniversitario</span>
+                </span>
+            </a>
 
-            <!-- Search Bar - Hidden on Mobile -->
-            <div class="mx-auto d-none d-md-block">
-                <div class="top-search-bar">
+            <!-- Buscador global rápido -->
+            <div class="mx-auto d-none d-xl-block">
+                <form class="top-search-bar" id="globalSearchForm" role="search">
                     <i class="fas fa-search search-icon"></i>
-                    <input class="form-control" type="search" placeholder="Search anything..." aria-label="Search">
-                </div>
+                    <input class="form-control" id="globalSearchInput" type="search" placeholder="Buscar prospecto, teléfono o estudiante..." aria-label="Buscar en el CRM">
+                </form>
             </div>
 
-            <!-- Right Side Items - Always visible -->
-            <ul class="navbar-nav ms-auto navbar-right-top">
-                <!-- Mobile Search Toggle -->
-                <li class="nav-item d-md-none">
-                    <a class="nav-link nav-icons" href="#" data-bs-toggle="modal" data-bs-target="#searchModal" aria-label="Search">
-                        <i aria-hidden="true" class="fas fa-search"></i>
-                    </a>
-                </li>
-
-                <!-- Apps Grid - Hidden on small mobile -->
-                <li class="nav-item dropdown d-none d-sm-block">
-                    <a class="nav-link nav-icons" href="#" id="navbarApps" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Th">
-                        <i aria-hidden="true" class="fas fa-th"></i>
-                    </a>
-                    <div class="dropdown-menu dropdown-menu-end apps-dropdown">
-                        <div class="dropdown-header d-flex justify-content-between align-items-center">
-                            <h6 class="mb-0">Quick Apps</h6>
-                        </div>
-                        <div class="dropdown-divider"></div>
-                        <div class="apps-grid">
-                            <a href="#" class="app-item">
-                                <i class="fas fa-calendar text-primary"></i>
-                                <span>Calendar</span>
-                            </a>
-                            <a href="#" class="app-item">
-                                <i class="fas fa-envelope text-success"></i>
-                                <span>Email</span>
-                            </a>
-                            <a href="#" class="app-item">
-                                <i class="fas fa-file-alt text-warning"></i>
-                                <span>Docs</span>
-                            </a>
-                            <a href="#" class="app-item">
-                                <i class="fas fa-chart-line text-info"></i>
-                                <span>Analytics</span>
-                            </a>
-                        </div>
+            <!-- Acciones derechas -->
+            <ul class="navbar-nav ms-auto navbar-right-top align-items-center">
+                <!-- Selector rápido de rol (pruebas de Matriz de Roles HU-14) -->
+                <li class="nav-item d-none d-md-block">
+                    <div class="cefi-role-switcher" title="Cambiar rol activo para probar permisos de la Matriz de Roles (HU-14)">
+                        <label for="roleSwitcher"><i class="fas fa-user-shield me-1"></i>Rol</label>
+                        <select id="roleSwitcher" class="form-select form-select-sm" aria-label="Cambiar rol activo de prueba">
+                            <option value="asesor">Asesor</option>
+                            <option value="administrativo">Personal administrativo</option>
+                            <option value="direccion">Dirección</option>
+                            <option value="administrador">Administrador</option>
+                        </select>
                     </div>
                 </li>
 
-                <!-- Notifications -->
-                <li class="nav-item dropdown notification">
-                    <a class="nav-link nav-icons" href="#" id="navbarNotifications" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+                <!-- Notificaciones / Alertas de seguimiento (M04) -->
+                <li class="nav-item dropdown notification" data-roles="asesor,administrativo,administrador">
+                    <a class="nav-link nav-icons" href="#" id="navbarNotifications" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Alertas pendientes">
                         <i class="fas fa-bell"></i>
-                        <span class="indicator"></span>
+                        <span class="indicator" id="headerAlertIndicator"></span>
                     </a>
                     <div class="dropdown-menu dropdown-menu-end notification-dropdown">
                         <div class="dropdown-header d-flex justify-content-between align-items-center">
-                            <h6 class="mb-0">Notifications</h6>
-                            <span class="badge bg-primary rounded-pill">4 New</span>
+                            <h6 class="mb-0">Alertas de seguimiento</h6>
+                            <span class="badge bg-cefi-navy rounded-pill" id="headerAlertCount">3 pendientes</span>
                         </div>
                         <div class="dropdown-divider"></div>
-                        <div class="notification-list">
-                            <a href="#" class="dropdown-item">
+                        <div class="notification-list" id="headerAlertList">
+                            <a href="/pages/alertas/pendientes.html" class="dropdown-item">
                                 <div class="notification-item">
-                                    <div class="notification-item-icon bg-success-light">
-                                        <i class="fas fa-check text-success"></i>
+                                    <div class="notification-item-icon bg-danger-light">
+                                        <i class="fas fa-clock text-danger"></i>
                                     </div>
                                     <div class="notification-item-content">
-                                        <p class="mb-0 fw-medium">Order #12345 completed</p>
-                                        <small class="text-muted">2 min ago</small>
+                                        <p class="mb-0 fw-medium">Prospecto sin contacto (&gt; 40 h)</p>
+                                        <small class="text-muted">Regla máxima 48 h · Asistente Dental</small>
                                     </div>
                                 </div>
                             </a>
-                            <a href="#" class="dropdown-item">
-                                <div class="notification-item">
-                                    <div class="notification-item-icon bg-info-light">
-                                        <i class="fas fa-user text-info"></i>
-                                    </div>
-                                    <div class="notification-item-content">
-                                        <p class="mb-0 fw-medium">New user registered</p>
-                                        <small class="text-muted">15 min ago</small>
-                                    </div>
-                                </div>
-                            </a>
-                            <a href="#" class="dropdown-item">
+                            <a href="/pages/alertas/pendientes.html" class="dropdown-item">
                                 <div class="notification-item">
                                     <div class="notification-item-icon bg-warning-light">
-                                        <i class="fas fa-exclamation-triangle text-warning"></i>
+                                        <i class="fas fa-file-invoice text-warning"></i>
                                     </div>
                                     <div class="notification-item-content">
-                                        <p class="mb-0 fw-medium">Low stock alert</p>
-                                        <small class="text-muted">1 hour ago</small>
+                                        <p class="mb-0 fw-medium">Proforma IMAS próxima a vencer</p>
+                                        <small class="text-muted">Vence en 2 días · Técnico en Preescolar</small>
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="/pages/alertas/pendientes.html" class="dropdown-item">
+                                <div class="notification-item">
+                                    <div class="notification-item-icon bg-info-light">
+                                        <i class="fas fa-user-shield text-info"></i>
+                                    </div>
+                                    <div class="notification-item-content">
+                                        <p class="mb-0 fw-medium">Estudiante en riesgo preventivo</p>
+                                        <small class="text-muted">2 inasistencias a talleres · Veterinaria</small>
                                     </div>
                                 </div>
                             </a>
                         </div>
                         <div class="dropdown-divider"></div>
-                        <a href="#" class="dropdown-item text-center text-primary">View all notifications</a>
+                        <a href="/pages/alertas/pendientes.html" class="dropdown-item text-center text-primary fw-medium">Ver panel de alertas</a>
                     </div>
                 </li>
 
-                <!-- Messages - Hidden on small mobile -->
-                <li class="nav-item dropdown d-none d-sm-block">
-                    <a class="nav-link nav-icons" href="#" id="navbarMessages" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Messages">
-                        <i class="fas fa-envelope"></i>
-                        <span class="indicator"></span>
-                    </a>
-                    <div class="dropdown-menu dropdown-menu-end messages-dropdown">
-                        <div class="dropdown-header d-flex justify-content-between align-items-center">
-                            <h6 class="mb-0">Messages</h6>
-                            <span class="badge bg-primary rounded-pill">3 New</span>
-                        </div>
-                        <div class="dropdown-divider"></div>
-                        <a href="#" class="dropdown-item">
-                            <div class="message-item d-flex">
-                                <img src="https://ui-avatars.com/api/?name=Sarah+Johnson&background=5969ff&color=fff" alt="User" class="rounded-circle me-3" width="40">
-                                <div class="flex-grow-1">
-                                    <h6 class="mb-0">Sarah Johnson</h6>
-                                    <p class="mb-0 text-muted small">Hey, are you available for a quick call?</p>
-                                    <small class="text-muted">5 min ago</small>
-                                </div>
-                            </div>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="#" class="dropdown-item">
-                            <div class="message-item d-flex">
-                                <img src="https://ui-avatars.com/api/?name=Mike+Davis&background=28a745&color=fff" alt="User" class="rounded-circle me-3" width="40">
-                                <div class="flex-grow-1">
-                                    <h6 class="mb-0">Mike Davis</h6>
-                                    <p class="mb-0 text-muted small">The quarterly report is ready for review</p>
-                                    <small class="text-muted">2 hours ago</small>
-                                </div>
-                            </div>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="#" class="dropdown-item">
-                            <div class="message-item d-flex">
-                                <img src="https://ui-avatars.com/api/?name=Lisa+Chen&background=dc3545&color=fff" alt="User" class="rounded-circle me-3" width="40">
-                                <div class="flex-grow-1">
-                                    <h6 class="mb-0">Lisa Chen</h6>
-                                    <p class="mb-0 text-muted small">Thanks for the help yesterday!</p>
-                                    <small class="text-muted">1 day ago</small>
-                                </div>
-                            </div>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="#" class="dropdown-item text-center text-primary">View all messages</a>
-                    </div>
-                </li>
-
-                <!-- User Profile -->
-                <li class="nav-item dropdown nav-user ms-2">
-                    <a class="nav-link p-0" href="#" id="navbarUser" data-bs-toggle="dropdown" aria-expanded="false" aria-label="User">
-                        <img src="https://ui-avatars.com/api/?name=John+Abraham&background=5969ff&color=fff" alt="User" class="user-avatar-md rounded-circle">
+                <!-- Perfil de usuario -->
+                <li class="nav-item dropdown nav-user ms-1">
+                    <a class="nav-link d-flex align-items-center gap-2 p-0" href="#" id="navbarUser" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menú de usuario">
+                        <span class="rounded-circle bg-cefi-navy text-white d-inline-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px; font-size: 0.85rem;" id="headerUserInitials">RE</span>
+                        <span class="d-none d-lg-flex flex-column text-start lh-sm">
+                            <span class="fw-semibold text-dark small" id="headerUserName">Román Elizondo</span>
+                            <span class="text-muted" style="font-size: 0.72rem;" id="headerUserRoleLabel">Administrador</span>
+                        </span>
                     </a>
                     <div class="dropdown-menu dropdown-menu-end nav-user-dropdown">
                         <div class="nav-user-info">
-                            <div class="d-flex align-items-center">
-                                <img src="https://ui-avatars.com/api/?name=John+Abraham&background=5969ff&color=fff" alt="User" class="rounded-circle me-3" width="50">
-                                <div>
-                                    <h6 class="mb-0">John Abraham</h6>
-                                    <small class="text-muted">john@example.com</small>
-                                </div>
-                            </div>
+                            <h6 class="mb-0" id="dropdownUserName">Román Elizondo</h6>
+                            <small class="text-muted d-block" id="dropdownUserEmail">admin@ceficr.com</small>
+                            <span class="badge bg-cefi-navy mt-2" id="dropdownUserRole">Administrador</span>
                         </div>
                         <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>My Profile</a>
-                        <a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Settings</a>
-                        <a class="dropdown-item" href="#"><i class="fas fa-credit-card me-2"></i>Billing</a>
+                        <a class="dropdown-item" href="/pages/alertas/pendientes.html" data-roles="asesor,administrativo,administrador">
+                            <i class="fas fa-bell me-2 text-primary"></i>Mis alertas pendientes
+                        </a>
+                        <a class="dropdown-item" href="/pages/admin/usuarios.html" data-roles="administrador">
+                            <i class="fas fa-users-cog me-2 text-primary"></i>Usuarios y roles
+                        </a>
                         <div class="dropdown-divider"></div>
-                        <a class="dropdown-item text-danger" href="#"><i class="fas fa-power-off me-2"></i>Logout</a>
+                        <a class="dropdown-item text-danger" href="/pages/auth/login.html" id="headerLogoutBtn">
+                            <i class="fas fa-sign-out-alt me-2"></i>Cerrar sesión
+                        </a>
                     </div>
                 </li>
             </ul>
         </div>
     </nav>
-</div>
-
-<!-- Mobile Search Modal -->
-<div class="modal fade" id="searchModal" tabindex="-1" aria-labelledby="searchModalLabel" role="dialog">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="searchModalLabel">Search</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <input class="form-control form-control-lg" type="search" placeholder="Search anything..." aria-label="Search" autofocus>
-            </div>
-        </div>
-    </div>
 </div>

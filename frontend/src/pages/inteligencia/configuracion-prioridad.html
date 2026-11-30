@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {{> layouts/head pageTitle="Pesos y Umbrales de Priorización" }}
+</head>
+<body>
+    <div class="dashboard-main-wrapper">
+        {{> layouts/header }}
+        {{> layouts/sidebar activePage="config-prioridad" }}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrador">
+                {{> components/module-placeholder
+                    section="Inteligencia y Dirección"
+                    title="Configuración de Pesos y Umbrales de Priorización"
+                    moduleCode="M13-04"
+                    owner="Román Elizondo"
+                    branch="feat/priorizacion-config"
+                    hus="HU-13-01 (Escenarios 6–8) · HU-13-04"
+                    priority="Could (Ola 2)"
+                    rolesText="Solo Administrador"
+                    jsPath="src/js/pages/reportes/prioridad-config.js"
+                    summary="Ajuste sin código de los pesos ponderados (suma obligatoria = 100), umbrales ascendentes (Alta/Media/Baja) y verificación histórica de consistencia."
+                    scopeDetail="Permite editar los pesos iniciales de @core/constants.js (programa 15, interacciones 35, tiempo de respuesta 20, estado 30), valida que los umbrales sean estrictamente ascendentes y muestra la verificación de conversión real por nivel de prioridad en períodos cerrados."
+                }}
+            </div>
+            {{> layouts/footer }}
+        </div>
+    </div>
+
+    {{> layouts/scripts }}
+</body>
+</html>

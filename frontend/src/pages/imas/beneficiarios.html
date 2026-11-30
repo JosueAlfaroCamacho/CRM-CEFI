@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {{> layouts/head pageTitle="Beneficiarios IMAS" }}
+</head>
+<body>
+    <div class="dashboard-main-wrapper">
+        {{> layouts/header }}
+        {{> layouts/sidebar activePage="imas-beneficiarios" }}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrativo,direccion,administrador">
+                {{> components/module-placeholder
+                    section="Estudiantes e IMAS"
+                    title="Gestión de Estudiantes Beneficiarios IMAS"
+                    moduleCode="M08"
+                    owner="Diego Quirós"
+                    branch="feat/imas-beneficiarios"
+                    hus="HU-08-01 a HU-08-05"
+                    priority="Must (Ola 1)"
+                    rolesText="Personal administrativo (identificar/retirar marca y consultar), Dirección y Administrador (consulta)"
+                    jsPath="src/js/pages/estudiantes/beneficiarios-imas.js"
+                    summary="Trazabilidad diferenciada de estudiantes beneficiarios IMAS sobre su registro único de matrícula, consulta de proforma vinculada y conteo por estado académico."
+                    scopeDetail="Identifica al estudiante matriculado como beneficiario IMAS sin duplicar expedientes, consulta el vínculo oficial definido en HU-03-03 (sin permitir editar vínculos aquí) y filtra por estado (activo, congelado, desertado, reincorporado) para reportes al IMAS."
+                }}
+            </div>
+            {{> layouts/footer }}
+        </div>
+    </div>
+
+    {{> layouts/scripts }}
+</body>
+</html>

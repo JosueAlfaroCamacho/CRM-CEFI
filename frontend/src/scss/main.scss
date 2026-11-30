@@ -1,11 +1,5 @@
-// Variables
+// Variables CEFI Smart Closer
 @use "variables" as *;
-
-// Font imports
-// No web font is loaded. $font-family-base resolves to 'Circular Std' with a
-// full system-font fallback, so nothing needs fetching. A Google Fonts
-// @import for Inter used to sit here: a third-party request (and GDPR
-// exposure) for a family no stylesheet ever referenced.
 
 // Bootstrap 5 (must use @import — Bootstrap hasn't migrated to @use yet)
 @import "../../node_modules/bootstrap/scss/bootstrap";
@@ -13,13 +7,13 @@
 // FontAwesome
 @import "../../node_modules/@fortawesome/fontawesome-free/css/all.min.css";
 
-// Core layouts (must use @import after Bootstrap @import — @use must precede all @import)
+// Core layouts
 @import "layouts/layout";
 @import "layouts/sidebar";
 @import "layouts/header";
 @import "layouts/footer";
 
-// Components
+// Components conservados de Concept
 @import "components/cards";
 @import "components/badges";
 @import "components/buttons";
@@ -27,20 +21,13 @@
 @import "components/datatables";
 @import "components/multiselect";
 
-// Pages
+// Páginas base conservadas
 @import "pages/dashboard";
-@import "pages/influencer";
-@import "pages/influencer-finder";
-@import "pages/influencer-profile";
-@import "pages/calendar";
-@import "pages/chat";
 @import "pages/settings";
 @import "pages/users";
-@import "pages/timeline";
-@import "pages/ecommerce";
-@import "pages/products";
-@import "pages/product-single";
-@import "pages/checkout";
+
+// Tema corporativo CEFI Smart Closer
+@import "cefi-theme";
 
 // Utilities
 @import "utilities/scrollbar";

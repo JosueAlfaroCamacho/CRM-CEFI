@@ -1,126 +1,96 @@
 <!DOCTYPE html>
-<html lang="en" class="h-100">
+<html lang="es" class="h-100">
 <head>
-    {{> layouts/head pageTitle="Login" }}
+    {{> layouts/head pageTitle="Iniciar Sesión" }}
 </head>
-<body class="h-100 d-flex align-items-center bg-light">
+<body class="cefi-auth-page d-flex align-items-center py-4">
     <div class="container">
         <div class="row justify-content-center">
-            <div class="col-xl-5 col-lg-6 col-md-8 col-sm-10">
-                <div class="text-center mb-4">
-                    <a href="index.html" class="d-inline-block">
-                        <h1 class="text-primary fw-bold mb-0">Concept</h1>
-                    </a>
-                    <p class="text-muted mt-2">Welcome back! Please login to your account.</p>
+            <div class="col-xl-5 col-lg-6 col-md-8 col-sm-11">
+                <div class="text-center mb-4 text-white">
+                    <img src="/assets/brand/logo-cefi-parauniversitario.png" alt="Logo CEFI Parauniversitario" class="cefi-auth-logo mb-3">
+                    <h1 class="font-display mb-0" style="font-size: 2.3rem; letter-spacing: 0.08em;">CEFI SMART CLOSER</h1>
+                    <p class="text-white-50 mb-0">Sistema CRM Institucional · <em>Your Future. Your Choice.</em></p>
                 </div>
 
-                <div class="card shadow-sm border-0">
-                    <div class="card-body p-5">
+                <div class="card cefi-auth-card">
+                    <div class="card-body p-4 p-sm-5">
+                        <h5 class="fw-bold text-cefi-navy mb-1">Inicio de sesión</h5>
+                        <p class="text-muted small mb-4">Ingresa tus credenciales institucionales (M14 · HU-14-04).</p>
+
+                        <div class="alert alert-danger d-none small" id="loginErrorAlert" role="alert">
+                            Usuario o contraseña incorrectos.
+                        </div>
+
                         <form id="loginForm" novalidate>
-                            <div class="mb-4">
-                                <label for="email" class="form-label fw-medium">Email address</label>
-                                <input type="email"
-                                       class="form-control form-control-lg"
-                                       id="email"
-                                       placeholder="name@example.com"
-                                       required>
-                                <div class="invalid-feedback">
-                                    Please enter a valid email address.
+                            <div class="mb-3">
+                                <label for="email" class="form-label fw-medium">Correo electrónico</label>
+                                <input type="email" class="form-control form-control-lg" id="email" placeholder="nombre@ceficr.com" required>
+                                <div class="invalid-feedback">Ingresa un correo electrónico válido.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="password" class="form-label fw-medium mb-0">Contraseña</label>
+                                    <a href="/pages/auth/forgot-password.html" class="text-decoration-none small">¿Olvidaste tu contraseña?</a>
                                 </div>
+                                <input type="password" class="form-control form-control-lg" id="password" placeholder="••••••••" required autocomplete="current-password">
+                                <div class="invalid-feedback">La contraseña es obligatoria.</div>
                             </div>
 
                             <div class="mb-4">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <label for="password" class="form-label fw-medium mb-0">Password</label>
-                                    <a href="forgot-password.html" class="text-decoration-none small">Forgot password?</a>
-                                </div>
-                                <input type="password"
-                                       class="form-control form-control-lg"
-                                       id="password"
-                                       placeholder="Enter your password"
-                                       required autocomplete="current-password">
-                                <div class="invalid-feedback">
-                                    Password is required.
-                                </div>
+                                <label for="demoRoleSelect" class="form-label small text-muted mb-1">Perfil de prueba (mientras se conecta Express 5)</label>
+                                <select id="demoRoleSelect" class="form-select form-select-sm">
+                                    <option value="administrador">Administrador — Román Elizondo</option>
+                                    <option value="asesor">Asesor — María Fernanda Solís</option>
+                                    <option value="administrativo">Personal administrativo — Ángel Ramírez</option>
+                                    <option value="direccion">Dirección — José Medrano Molina</option>
+                                </select>
                             </div>
 
-                            <div class="mb-4">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="rememberMe">
-                                    <label class="form-check-label" for="rememberMe">
-                                        Keep me logged in
-                                    </label>
-                                </div>
-                            </div>
-
-                            <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
-                                Sign In
+                            <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">
+                                <i class="fas fa-sign-in-alt me-2"></i>Ingresar al CRM
                             </button>
-
-                            <div class="text-center">
-                                <span class="text-muted">Don't have an account?</span>
-                                <a href="signup.html" class="text-decoration-none fw-medium">Sign up</a>
-                            </div>
                         </form>
                     </div>
                 </div>
 
-                <div class="text-center mt-4">
-                    <div class="d-flex align-items-center mb-3">
-                        <hr class="flex-grow-1">
-                        <span class="px-3 text-muted small">Or continue with</span>
-                        <hr class="flex-grow-1">
-                    </div>
-
-                    <div class="d-grid gap-2">
-                        <button type="button" class="btn btn-outline-secondary btn-lg">
-                            <i class="fab fa-google me-2"></i>
-                            Sign in with Google
-                        </button>
-                        <button type="button" class="btn btn-outline-secondary btn-lg">
-                            <i class="fab fa-github me-2"></i>
-                            Sign in with GitHub
-                        </button>
-                    </div>
-                </div>
-
-                <div class="text-center mt-4">
-                    <p class="text-muted small mb-0">
-                        By signing in, you agree to our
-                        <a href="#" class="text-decoration-none">Terms</a> and
-                        <a href="#" class="text-decoration-none">Privacy Policy</a>
-                    </p>
+                <div class="text-center mt-4 text-white-50 small">
+                    Centro de Enseñanza y Formación Integral Parauniversitario (CEFI) · Guápiles, Pococí, Limón
                 </div>
             </div>
         </div>
     </div>
 
     <script type="module">
+        import { setActiveRole } from '/js/core/roles.js';
+
         document.addEventListener('DOMContentLoaded', () => {
-            // Form validation
             const form = document.getElementById('loginForm');
-            form.addEventListener('submit', (event) => {
-                event.preventDefault();
-                event.stopPropagation();
+            const roleSelect = document.getElementById('demoRoleSelect');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
 
-                if (form.checkValidity()) {
-                    // Here you would normally submit the form
-                    console.log('Form is valid, submitting...');
-                    // Redirect to dashboard
-                    window.location.href = '/';
-                }
+            const roleEmails = {
+                administrador: 'admin@ceficr.com',
+                asesor: 'asesor@ceficr.com',
+                administrativo: 'registro@ceficr.com',
+                direccion: 'direccion@ceficr.com'
+            };
 
-                form.classList.add('was-validated');
+            emailInput.value = roleEmails[roleSelect.value];
+            roleSelect.addEventListener('change', () => {
+                emailInput.value = roleEmails[roleSelect.value];
             });
 
-            // Remove validation classes on input
-            const inputs = form.querySelectorAll('input');
-            inputs.forEach(input => {
-                input.addEventListener('input', () => {
-                    if (input.value) {
-                        input.classList.remove('is-invalid');
-                    }
-                });
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
+                if (!form.checkValidity() || !passwordInput.value.trim()) {
+                    form.classList.add('was-validated');
+                    return;
+                }
+                setActiveRole(roleSelect.value);
+                window.location.href = '../../index.html';
             });
         });
     </script>

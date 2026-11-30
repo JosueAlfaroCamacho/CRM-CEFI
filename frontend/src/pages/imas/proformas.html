@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {{> layouts/head pageTitle="Proformas IMAS" }}
+</head>
+<body>
+    <div class="dashboard-main-wrapper">
+        {{> layouts/header }}
+        {{> layouts/sidebar activePage="imas-proformas" }}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrativo,direccion,administrador">
+                {{> components/module-placeholder
+                    section="Estudiantes e IMAS"
+                    title="Gestión de Proformas IMAS"
+                    moduleCode="M03"
+                    owner="Diego Quirós"
+                    branch="feat/imas-proformas"
+                    hus="HU-03-01 a HU-03-05"
+                    priority="Must (Ola 1)"
+                    rolesText="Personal administrativo (CRUD y vinculación), Dirección y Administrador (consulta)"
+                    jsPath="src/js/pages/estudiantes/proformas-imas.js"
+                    summary="Registro de proformas individuales o grupales entregadas al IMAS, seguimiento de estado, vínculo único con matrícula y medición de conversión."
+                    scopeDetail="Único punto donde se crea y retira el vínculo entre una proforma aprobada y la matrícula de un beneficiario IMAS (HU-03-03). Permite filtrar por estado, programa o período y registrar el plazo de respuesta para alertas (HU-04-02)."
+                }}
+            </div>
+            {{> layouts/footer }}
+        </div>
+    </div>
+
+    {{> layouts/scripts }}
+</body>
+</html>

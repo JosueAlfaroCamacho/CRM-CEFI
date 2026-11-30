@@ -1,9 +1,9 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'path';
+import handlebars from 'vite-plugin-handlebars';
 
 // Vite 8 resolves configs natively, where rootDir is unavailable.
 const rootDir = import.meta.dirname;
-import handlebars from 'vite-plugin-handlebars';
 
 export default defineConfig({
   root: 'src',
@@ -22,14 +22,12 @@ export default defineConfig({
         lte: (a, b) => a <= b,
         gte: (a, b) => a >= b
       },
-      context: (pagePath) => {
-        return {
-          title: 'Concept Dashboard',
-          version: '3.1.0',
-          year: new Date().getFullYear(),
-          isDev: process.env.NODE_ENV === 'development'
-        };
-      }
+      context: () => ({
+        title: 'CEFI Smart Closer',
+        version: '0.1.0',
+        year: new Date().getFullYear(),
+        isDev: process.env.NODE_ENV === 'development'
+      })
     })
   ],
 
@@ -38,47 +36,39 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: {
+        // Panel Principal (Román - M10)
         main: resolve(rootDir, 'src/index.html'),
-        // Dashboard pages
-        'dashboard-finance': resolve(rootDir, 'src/pages/dashboards/finance.html'),
-        'dashboard-sales': resolve(rootDir, 'src/pages/dashboards/sales.html'),
-        'dashboard-influencer': resolve(rootDir, 'src/pages/dashboards/influencer.html'),
-        // UI Elements
-        'ui-cards': resolve(rootDir, 'src/pages/ui-elements/cards.html'),
-        'ui-general': resolve(rootDir, 'src/pages/ui-elements/general.html'),
-        'ui-typography': resolve(rootDir, 'src/pages/ui-elements/typography.html'),
-        // Forms
-        'form-elements': resolve(rootDir, 'src/pages/form-elements.html'),
-        'form-validation': resolve(rootDir, 'src/pages/form-validation.html'),
-        multiselect: resolve(rootDir, 'src/pages/multiselect.html'),
-        // Charts
-        charts: resolve(rootDir, 'src/pages/charts/index.html'),
-        // Tables
-        'general-tables': resolve(rootDir, 'src/pages/tables/general-tables.html'),
-        'data-tables': resolve(rootDir, 'src/pages/tables/data-tables.html'),
-        // E-Commerce
-        products: resolve(rootDir, 'src/pages/ecommerce/products.html'),
-        'product-single': resolve(rootDir, 'src/pages/ecommerce/product-single.html'),
-        checkout: resolve(rootDir, 'src/pages/ecommerce/checkout.html'),
-        // Apps
-        calendar: resolve(rootDir, 'src/pages/calendar.html'),
-        chat: resolve(rootDir, 'src/pages/chat.html'),
-        inbox: resolve(rootDir, 'src/pages/email/inbox.html'),
-        compose: resolve(rootDir, 'src/pages/email/compose.html'),
-        'email-details': resolve(rootDir, 'src/pages/email/details.html'),
-        'influencer-finder': resolve(rootDir, 'src/pages/apps/influencer-finder.html'),
-        'influencer-profile': resolve(rootDir, 'src/pages/apps/influencer-profile.html'),
-        // Settings
-        settings: resolve(rootDir, 'src/pages/settings.html'),
-        // User Management
-        users: resolve(rootDir, 'src/pages/users.html'),
-        timeline: resolve(rootDir, 'src/pages/timeline.html'),
-        // Auth Pages
+
+        // Autenticación (Kevin - M14)
         login: resolve(rootDir, 'src/pages/auth/login.html'),
-        signup: resolve(rootDir, 'src/pages/auth/signup.html'),
         'forgot-password': resolve(rootDir, 'src/pages/auth/forgot-password.html'),
-        // Misc Pages
-        'blank-page': resolve(rootDir, 'src/pages/misc/blank-page.html'),
+
+        // Bloque Josué: Captación, Estados, Duplicados y Matrícula (M01, M02, M09, M16, M17)
+        'prospectos-lista': resolve(rootDir, 'src/pages/prospectos/lista.html'),
+        'prospectos-expediente': resolve(rootDir, 'src/pages/prospectos/expediente.html'),
+        'prospectos-duplicados': resolve(rootDir, 'src/pages/prospectos/duplicados.html'),
+        'matricula-registro': resolve(rootDir, 'src/pages/matricula/registro.html'),
+
+        // Bloque Diego: IMAS, Talleres, Carnés y Permanencia (M03, M05, M06, M07, M08, M15)
+        'imas-proformas': resolve(rootDir, 'src/pages/imas/proformas.html'),
+        'imas-beneficiarios': resolve(rootDir, 'src/pages/imas/beneficiarios.html'),
+        'estudiantes-talleres': resolve(rootDir, 'src/pages/estudiantes/talleres.html'),
+        'estudiantes-carnes': resolve(rootDir, 'src/pages/estudiantes/carnes.html'),
+        'estudiantes-permanencia': resolve(rootDir, 'src/pages/estudiantes/permanencia.html'),
+
+        // Bloque Román: Inteligencia y Reportería (M10, M12, M13, M20)
+        'smart-closer': resolve(rootDir, 'src/pages/inteligencia/smart-closer.html'),
+        'configuracion-prioridad': resolve(rootDir, 'src/pages/inteligencia/configuracion-prioridad.html'),
+        'analitica-mapa': resolve(rootDir, 'src/pages/inteligencia/mapa.html'),
+        reportes: resolve(rootDir, 'src/pages/reportes/index.html'),
+
+        // Bloque Kevin: Alertas, Motor de Alertas, Usuarios y Auditoría (M04, M11, M14, M18, M19)
+        'alertas-pendientes': resolve(rootDir, 'src/pages/alertas/pendientes.html'),
+        'motor-alertas': resolve(rootDir, 'src/pages/admin/motor-alertas.html'),
+        'admin-usuarios': resolve(rootDir, 'src/pages/admin/usuarios.html'),
+        'admin-auditoria': resolve(rootDir, 'src/pages/admin/auditoria.html'),
+
+        // Misceláneo
         404: resolve(rootDir, 'src/pages/misc/404.html')
       },
       output: {
@@ -123,7 +113,8 @@ export default defineConfig({
       '@js': resolve(rootDir, 'src/js'),
       '@assets': resolve(rootDir, 'src/assets'),
       '@components': resolve(rootDir, 'src/js/components'),
-      '@utils': resolve(rootDir, 'src/js/utils')
+      '@utils': resolve(rootDir, 'src/js/utils'),
+      '@core': resolve(rootDir, 'src/js/core')
     }
   }
 });

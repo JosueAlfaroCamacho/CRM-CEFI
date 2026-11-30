@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {{> layouts/head pageTitle="Deserciones y Riesgo" }}
+</head>
+<body>
+    <div class="dashboard-main-wrapper">
+        {{> layouts/header }}
+        {{> layouts/sidebar activePage="estudiantes-permanencia" }}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrativo,direccion,administrador">
+                {{> components/module-placeholder
+                    section="Estudiantes e IMAS"
+                    title="Deserciones, Congelamientos y Riesgo Preventivo"
+                    moduleCode="M06 + M15"
+                    owner="Diego Quirós"
+                    branch="feat/deserciones-riesgo"
+                    hus="HU-06-01 a HU-06-05 · HU-15-01 a HU-15-04"
+                    priority="Should / Could (Ola 2)"
+                    rolesText="Personal administrativo (gestión completa), Dirección (indicadores y consulta), Administrador (consulta)"
+                    jsPath="src/js/pages/estudiantes/permanencia.js"
+                    summary="Gestión formal de congelamientos, deserciones y reincorporaciones, separada claramente de la marca preventiva de riesgo de deserción."
+                    scopeDetail="Permite registrar congelamiento o deserción solo como decisión académica formal (nunca automática), gestionar intentos de contacto para recuperación, reincorporar estudiantes y consultar la lista preventiva de estudiantes en riesgo (2+ inasistencias a talleres o congelamiento previo)."
+                }}
+            </div>
+            {{> layouts/footer }}
+        </div>
+    </div>
+
+    {{> layouts/scripts }}
+</body>
+</html>

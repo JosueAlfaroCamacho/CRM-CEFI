@@ -1,0 +1,325 @@
+// Tema Corporativo CEFI Smart Closer (Manual de Identidad Corporativa + DN01)
+
+// Tipografía Display (Bebas Neue Regular — variante principal de CEFI)
+.font-display,
+.pageheader-title,
+.cefi-kpi-value,
+.cefi-brand-title {
+  font-family: $font-family-display;
+  letter-spacing: 0.045em;
+  line-height: 1.1;
+}
+
+.pageheader-title {
+  font-size: 1.9rem;
+  color: $cefi-navy;
+  margin-bottom: 0.2rem;
+}
+
+// Header corporativo con barra de acento verde lima/verde CEFI (como la portada del manual)
+.dashboard-header .navbar {
+  border-bottom: 3px solid $cefi-lime;
+  box-shadow: 0 2px 14px rgba($cefi-navy, 0.08);
+
+  .navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0;
+    margin-right: 1.5rem;
+    text-decoration: none;
+
+    .cefi-navbar-logo {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      background-color: $white;
+      border-radius: 50%;
+      padding: 2px;
+      box-shadow: 0 1px 4px rgba($cefi-navy, 0.12);
+    }
+
+    .cefi-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+
+    .cefi-brand-title {
+      font-size: 1.45rem;
+      color: $cefi-navy;
+      letter-spacing: 0.06em;
+    }
+
+    .cefi-brand-subtitle {
+      font-family: $font-family-base;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: $cefi-green;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+  }
+}
+
+// Sidebar corporativo CEFI (Azul Marino 3025C + acento Verde Lima 375C)
+.nav-left-sidebar.sidebar-dark {
+  background: linear-gradient(180deg, $cefi-navy 0%, #073351 100%);
+  border-right: 1px solid rgba($white, 0.08);
+
+  .navbar .navbar-nav {
+    padding-bottom: 2rem;
+
+    .nav-divider {
+      padding: 16px 22px 6px;
+      color: rgba($cefi-lime, 0.85);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+    }
+
+    .nav-item .nav-link {
+      padding: 10px 22px;
+      color: rgba($white, 0.82);
+      border-left: 3px solid transparent;
+      font-size: 0.86rem;
+
+      i {
+        color: rgba($white, 0.68);
+        transition: color 0.2s ease;
+      }
+
+      &:hover {
+        background-color: rgba($white, 0.09);
+        color: $white;
+
+        i {
+          color: $cefi-lime;
+        }
+      }
+
+      &.active {
+        background-color: rgba($white, 0.14);
+        color: $white;
+        border-left-color: $cefi-lime;
+        font-weight: 600;
+
+        i {
+          color: $cefi-lime;
+        }
+      }
+
+      &[data-bs-toggle='collapse']::after {
+        font-family: 'Font Awesome 7 Free', 'Font Awesome 6 Free', 'Font Awesome 5 Free';
+      }
+    }
+  }
+
+  .collapse .nav .nav-item .nav-link,
+  .collapsing .nav .nav-item .nav-link {
+    padding: 8px 22px 8px 50px;
+    font-size: 0.82rem;
+
+    &.active {
+      color: $cefi-lime;
+      background-color: rgba($white, 0.06);
+      border-left-color: transparent;
+    }
+  }
+}
+
+// Tarjetas y acentos CEFI
+.card {
+  border-radius: $card-border-radius;
+  border: 1px solid rgba($cefi-navy, 0.08);
+  box-shadow: $card-box-shadow;
+}
+
+.cefi-kpi-card {
+  border-top: 3px solid $cefi-blue;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba($cefi-navy, 0.12);
+  }
+
+  &.kpi-green {
+    border-top-color: $cefi-green;
+  }
+
+  &.kpi-indigo {
+    border-top-color: $cefi-indigo;
+  }
+
+  &.kpi-warning {
+    border-top-color: #d4a600;
+  }
+
+  .cefi-kpi-value {
+    font-size: 2.2rem;
+    color: $cefi-ink;
+  }
+
+  .cefi-kpi-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+  }
+}
+
+// Badges de marca y contraste WCAG
+.badge.bg-warning,
+.cefi-badge-warning {
+  background-color: $cefi-yellow !important;
+  color: $cefi-ink !important;
+  font-weight: 600;
+}
+
+.bg-cefi-navy {
+  background-color: $cefi-navy !important;
+  color: $white !important;
+}
+
+.bg-cefi-indigo {
+  background-color: $cefi-indigo !important;
+  color: $white !important;
+}
+
+.bg-cefi-green {
+  background-color: $cefi-green !important;
+  color: $white !important;
+}
+
+.text-cefi-navy {
+  color: $cefi-navy !important;
+}
+
+.text-cefi-indigo {
+  color: $cefi-indigo !important;
+}
+
+.text-cefi-green {
+  color: $cefi-green !important;
+}
+
+// Selector rápido de rol en el header (Fase 0 / pruebas de Matriz de Roles)
+.cefi-role-switcher {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background-color: $gray-100;
+  border: 1px solid $gray-200;
+  border-radius: 50px;
+  padding: 0.2rem 0.7rem;
+
+  label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: $cefi-navy;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0;
+  }
+
+  select {
+    border: none;
+    background: transparent;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: $cefi-ink;
+    padding-right: 1.5rem;
+    cursor: pointer;
+
+    &:focus {
+      box-shadow: none;
+    }
+  }
+}
+
+// Tarjeta de módulo base (placeholder estructurado para cada integrante)
+.cefi-module-banner {
+  background: linear-gradient(135deg, $cefi-navy 0%, $cefi-blue 100%);
+  color: $white;
+  border: none;
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: linear-gradient(90deg, $cefi-green 0%, $cefi-lime 100%);
+  }
+
+  .cefi-banner-title {
+    font-family: $font-family-display;
+    font-size: 1.8rem;
+    letter-spacing: 0.05em;
+  }
+}
+
+// Pantalla de acceso denegado por rol (Matriz de Roles HU-14-02)
+.cefi-access-denied {
+  border-left: 4px solid $danger;
+  background-color: $white;
+}
+
+// Páginas de autenticación (Login / Recuperar contraseña)
+.cefi-auth-page {
+  min-height: 100vh;
+  background: linear-gradient(150deg, $cefi-navy 0%, #08385a 55%, #0c5587 100%);
+  position: relative;
+
+  .cefi-auth-card {
+    border: none;
+    border-top: 5px solid $cefi-lime;
+    border-radius: 0.75rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+  }
+
+  .cefi-auth-logo {
+    width: 118px;
+    height: 118px;
+    object-fit: contain;
+    background: $white;
+    border-radius: 50%;
+    padding: 8px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  }
+}
+
+// Botón primario y verde CEFI
+.btn-cefi-green {
+  background-color: $cefi-green;
+  border-color: $cefi-green;
+  color: $white;
+
+  &:hover,
+  &:focus {
+    background-color: #008241;
+    border-color: #008241;
+    color: $white;
+  }
+}
+
+.btn-cefi-indigo {
+  background-color: $cefi-indigo;
+  border-color: $cefi-indigo;
+  color: $white;
+
+  &:hover,
+  &:focus {
+    background-color: #1f006d;
+    border-color: #1f006d;
+    color: $white;
+  }
+}

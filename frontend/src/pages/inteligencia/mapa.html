@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {{> layouts/head pageTitle="Analítica Geoespacial" }}
+</head>
+<body>
+    <div class="dashboard-main-wrapper">
+        {{> layouts/header }}
+        {{> layouts/sidebar activePage="mapa" }}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="asesor,direccion,administrador">
+                {{> components/module-placeholder
+                    section="Inteligencia y Dirección"
+                    title="Analítica Geoespacial de Prospectos y Matrículas"
+                    moduleCode="M20"
+                    owner="Román Elizondo"
+                    branch="feat/analitica-geoespacial"
+                    hus="HU-20-01 a HU-20-05"
+                    priority="Could (Ola 2)"
+                    rolesText="Asesor (registro/edición ubicación), Dirección (mapas, capas y ranking), Administrador (consulta)"
+                    jsPath="src/js/pages/reportes/mapa.js"
+                    summary="Mapa de calor de prospectos y matrículas por zona geográfica, consultas por radio en kilómetros y ranking de conversión territorial."
+                    scopeDetail="Diferencia ubicación Exacta vs. Aproximada (centroide de distrito) y contabiliza aparte 'Sin ubicación'. Hereda la ubicación al matricular sin duplicar puntos y usa las mismas fórmulas de conversión de HU-02-03 y fechas de HU-10-01."
+                }}
+            </div>
+            {{> layouts/footer }}
+        </div>
+    </div>
+
+    {{> layouts/scripts }}
+</body>
+</html>

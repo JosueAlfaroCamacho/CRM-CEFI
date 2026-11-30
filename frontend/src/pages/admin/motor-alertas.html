@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {{> layouts/head pageTitle="Motor de Alertas y Segundo Plano" }}
+</head>
+<body>
+    <div class="dashboard-main-wrapper">
+        {{> layouts/header }}
+        {{> layouts/sidebar activePage="motor-alertas" }}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrador">
+                {{> components/module-placeholder
+                    section="Control y Seguridad"
+                    title="Motor de Alertas Configurable y Proceso en Segundo Plano"
+                    moduleCode="M11 + M18"
+                    owner="Kevin Salas"
+                    branch="feat/motor-alertas"
+                    hus="HU-11-01 a HU-11-04 · HU-18-01 a HU-18-05"
+                    priority="Should / Could (Ola 2)"
+                    rolesText="Solo Administrador"
+                    jsPath="src/js/pages/admin/motor-alertas.js"
+                    summary="Administración de reglas y plazos de alerta sin tocar código, separada de la frecuencia de ejecución del proceso en segundo plano."
+                    scopeDetail="Bloquea cualquier plazo > 48 h para prospectos (HU-11-02) y cualquier frecuencia de ejecución incompatible con ese límite (HU-18-05). Incluye activación/desactivación de reglas, historial auditado de cambios, monitor de ejecuciones, reintentos y estado de envíos de correo."
+                }}
+            </div>
+            {{> layouts/footer }}
+        </div>
+    </div>
+
+    {{> layouts/scripts }}
+</body>
+</html>

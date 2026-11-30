@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {{> layouts/head pageTitle="Bitácora de Auditoría" }}
+</head>
+<body>
+    <div class="dashboard-main-wrapper">
+        {{> layouts/header }}
+        {{> layouts/sidebar activePage="admin-auditoria" }}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="direccion,administrador">
+                {{> components/module-placeholder
+                    section="Control y Seguridad"
+                    title="Bitácora de Auditoría con Verificación de Integridad"
+                    moduleCode="M19"
+                    owner="Kevin Salas"
+                    branch="feat/auditoria-integridad"
+                    hus="HU-19-01 a HU-19-05"
+                    priority="Could / Seguridad (Ola 2)"
+                    rolesText="Administrador (consultar y verificar integridad), Dirección (solo consultar)"
+                    jsPath="src/js/pages/admin/auditoria.js"
+                    summary="Consulta inmutable de acciones críticas encadenadas criptográficamente (hash), registro de inicios de sesión fallidos y verificación de continuidad de la cadena."
+                    scopeDetail="Permite filtrar por usuario, rango de fechas, módulo y tipo de acción; incluye botón de verificación de integridad para detectar cualquier alteración o borrado en la cadena de hashes (HU-19-03) y registra intentos de acceso no autorizado (HU-19-04)."
+                }}
+            </div>
+            {{> layouts/footer }}
+        </div>
+    </div>
+
+    {{> layouts/scripts }}
+</body>
+</html>
