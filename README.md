@@ -14,7 +14,8 @@ Aplicación web CRM para el **Centro de Enseñanza y Formación Integral (CEFI)*
 **Requisitos:** Node.js 24 LTS y GitHub Desktop.
 
 ```bash
-cd frontend
+
+cd C:\Cefi-Smart-Closer\CRM-CEFI\frontend
 npm install   # Solo la primera vez o cuando cambie package.json
 npm run dev   # Abre en http://localhost:3000
 ```
