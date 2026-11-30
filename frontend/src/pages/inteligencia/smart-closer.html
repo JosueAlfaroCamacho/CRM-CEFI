@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {{> layouts/head pageTitle="Asesor Inteligente (Smart Closer)" }}
+</head>
+<body>
+    <div class="dashboard-main-wrapper">
+        {{> layouts/header }}
+        {{> layouts/sidebar activePage="smart-closer" }}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="asesor,administrador">
+                {{> components/module-placeholder
+                    section="Inteligencia y Dirección"
+                    title="Asesor Inteligente de Matrícula (CEFI Smart Closer)"
+                    moduleCode="M12 + M13"
+                    owner="Román Elizondo"
+                    branch="feat/smart-closer"
+                    hus="HU-12-01 a HU-12-04 · HU-13-01 a HU-13-03"
+                    priority="Could / Diferenciador (Ola 2)"
+                    rolesText="Asesor (sus prospectos), Administrador (consulta)"
+                    jsPath="src/js/pages/reportes/smart-closer.js"
+                    summary="Agenda priorizada por puntuación ponderada (0–100), identificación automática de objeciones, acción recomendada y borrador editable de mensaje para WhatsApp."
+                    scopeDetail="Clasifica las 7 objeciones definidas (precio, horario, ubicación, indecisión, consultar con tercero, más información, inicio posterior), genera borradores personalizados con botón 'Copiar mensaje' (sin envío automático por API de WhatsApp) y explica cada criterio que aportó a la prioridad."
+                }}
+            </div>
+            {{> layouts/footer }}
+        </div>
+    </div>
+
+    {{> layouts/scripts }}
+</body>
+</html>

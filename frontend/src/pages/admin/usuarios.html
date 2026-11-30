@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {{> layouts/head pageTitle="Usuarios y Roles" }}
+</head>
+<body>
+    <div class="dashboard-main-wrapper">
+        {{> layouts/header }}
+        {{> layouts/sidebar activePage="admin-usuarios" }}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrador">
+                {{> components/module-placeholder
+                    section="Control y Seguridad"
+                    title="Administración de Usuarios y Control de Acceso"
+                    moduleCode="M14"
+                    owner="Kevin Salas"
+                    branch="feat/usuarios-roles"
+                    hus="HU-14-01 a HU-14-05"
+                    priority="Must (Ola 1)"
+                    rolesText="Solo Administrador (Login y Recuperar contraseña disponibles para todos)"
+                    jsPath="src/js/pages/admin/usuarios.js"
+                    summary="Registro de usuarios del personal de CEFI, asignación de roles (Asesor, Personal administrativo, Dirección, Administrador) y habilitación/deshabilitación de cuentas."
+                    scopeDetail="Evita usuarios duplicados por identificación o correo, aplica la Matriz de Roles en todos los módulos, deshabilita cuentas cerrando sesión activa sin perder historial y audita todos los cambios en HU-19-01."
+                }}
+            </div>
+            {{> layouts/footer }}
+        </div>
+    </div>
+
+    {{> layouts/scripts }}
+</body>
+</html>

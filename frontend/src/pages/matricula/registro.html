@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {{> layouts/head pageTitle="Matrícula Oficial" }}
+</head>
+<body>
+    <div class="dashboard-main-wrapper">
+        {{> layouts/header }}
+        {{> layouts/sidebar activePage="matricula-registro" }}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrativo,direccion,administrador">
+                {{> components/module-placeholder
+                    section="Captación y Matrícula"
+                    title="Registro y Consolidación de Estudiantes Matriculados"
+                    moduleCode="M09"
+                    owner="Josué Alfaro"
+                    branch="feat/matricula-consolidacion"
+                    hus="HU-09-01 a HU-09-05"
+                    priority="Must (Ola 1)"
+                    rolesText="Personal administrativo (CRUD), Dirección y Administrador (solo consulta)"
+                    jsPath="src/js/pages/prospectos/matricula.js"
+                    summary="Proceso único oficial de matrícula (desde prospecto o directa), consulta por programa y grupo, edición de datos e incorporación desde Google Forms/Sheets."
+                    scopeDetail="Valida que el grupo pertenezca al programa, evita duplicar por número de identificación, actualiza automáticamente el estado del prospecto a 'Matriculado' y dispara la marca de no vigencia de carné cuando cambian datos clave (HU-09-05)."
+                }}
+            </div>
+            {{> layouts/footer }}
+        </div>
+    </div>
+
+    {{> layouts/scripts }}
+</body>
+</html>

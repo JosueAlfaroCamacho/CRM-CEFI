@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {{> layouts/head pageTitle="Reportería Gerencial" }}
+</head>
+<body>
+    <div class="dashboard-main-wrapper">
+        {{> layouts/header }}
+        {{> layouts/sidebar activePage="reportes" }}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrativo,direccion,administrador">
+                {{> components/module-placeholder
+                    section="Inteligencia y Dirección"
+                    title="Reportería y Panel Administrativo"
+                    moduleCode="M10"
+                    owner="Román Elizondo"
+                    branch="feat/reporteria-panel"
+                    hus="HU-10-01 a HU-10-06"
+                    priority="Should (Ola 1–2)"
+                    rolesText="Personal administrativo y Dirección (consultar y exportar), Administrador (consultar)"
+                    jsPath="src/js/pages/reportes/reportes.js"
+                    summary="Reportes consolidados de prospectos vs. matrículas, conversión de proformas IMAS, permanencia/deserción, asistencia a talleres y exportación auditada."
+                    scopeDetail="Mantiene coherencia exacta con las fórmulas de HU-02-03, HU-03-04 y HU-06, garantiza generación en menos de 1 minuto (RQNF-004), incluye exportación con filtros/período y registra cada exportación en la bitácora de auditoría (HU-10-06). Usa /assets/brand/logo-cefi-parauniversitario.png en encabezados."
+                }}
+            </div>
+            {{> layouts/footer }}
+        </div>
+    </div>
+
+    {{> layouts/scripts }}
+</body>
+</html>

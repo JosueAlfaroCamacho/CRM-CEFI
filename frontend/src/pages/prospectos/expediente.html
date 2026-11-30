@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {{> layouts/head pageTitle="Seguimiento y Estados" }}
+</head>
+<body>
+    <div class="dashboard-main-wrapper">
+        {{> layouts/header }}
+        {{> layouts/sidebar activePage="prospectos-expediente" }}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="asesor,administrativo,administrador">
+                {{> components/module-placeholder
+                    section="Captación y Matrícula"
+                    title="Expediente, Seguimiento y Máquina de Estados"
+                    moduleCode="M02 + M17"
+                    owner="Josué Alfaro"
+                    branch="feat/seguimiento-estados"
+                    hus="HU-01-02 · HU-02-01 a HU-02-04 · HU-17-01 a HU-17-05"
+                    priority="Must (Ola 1)"
+                    rolesText="Asesor (gestionar sus prospectos), Personal administrativo (iniciar matrícula y conversión), Administrador (consulta)"
+                    jsPath="src/js/pages/prospectos/expediente.js"
+                    summary="Bitácora de interacciones, cambio de estado validado contra la matriz centralizada, motivo obligatorio de no matrícula, reactivación con nota e historial inmutable."
+                    scopeDetail="Consume @core/state-machine.js como única fuente de verdad de transiciones válidas (contactado, en seguimiento, sin respuesta, matriculado, no matriculado). Incluye botón para iniciar matrícula oficial en HU-09-01 y panel lateral reservado para las recomendaciones de Smart Closer (HU-12)."
+                }}
+            </div>
+            {{> layouts/footer }}
+        </div>
+    </div>
+
+    {{> layouts/scripts }}
+</body>
+</html>

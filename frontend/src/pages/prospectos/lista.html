@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {{> layouts/head pageTitle="Prospectos (Leads)" }}
+</head>
+<body>
+    <div class="dashboard-main-wrapper">
+        {{> layouts/header }}
+        {{> layouts/sidebar activePage="prospectos-lista" }}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="asesor,administrativo,administrador">
+                {{> components/module-placeholder
+                    section="Captación y Matrícula"
+                    title="Gestión de Contactos y Prospectos (Leads)"
+                    moduleCode="M01 + M16"
+                    owner="Josué Alfaro"
+                    branch="feat/prospectos-duplicados"
+                    hus="HU-01-01 a HU-01-04 · HU-16-01 · HU-16-03"
+                    priority="Must (Ola 1)"
+                    rolesText="Asesor (CRUD sus prospectos), Personal administrativo y Administrador (solo consulta)"
+                    jsPath="src/js/pages/prospectos/lista.js"
+                    summary="Registro rápido de prospectos con validación en tiempo real de posibles duplicados (teléfono normalizado y nombre similar), búsqueda, filtros y bitácora."
+                    scopeDetail="Incluye formulario de registro rápido con normalización de teléfono (+506/guiones) y coincidencia aproximada de nombre (HU-16-01/16-03), resolución de duplicados (usar existente, persona distinta o cancelar), listado con estado visible y filtros por nombre, teléfono, programa o estado."
+                }}
+            </div>
+            {{> layouts/footer }}
+        </div>
+    </div>
+
+    {{> layouts/scripts }}
+</body>
+</html>

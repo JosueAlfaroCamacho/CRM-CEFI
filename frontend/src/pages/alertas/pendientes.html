@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {{> layouts/head pageTitle="Panel de Alertas" }}
+</head>
+<body>
+    <div class="dashboard-main-wrapper">
+        {{> layouts/header }}
+        {{> layouts/sidebar activePage="alertas-pendientes" }}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="asesor,administrativo,administrador">
+                {{> components/module-placeholder
+                    section="Control y Seguridad"
+                    title="Alertas y Notificaciones de Seguimiento"
+                    moduleCode="M04"
+                    owner="Kevin Salas"
+                    branch="feat/panel-alertas"
+                    hus="HU-04-01 a HU-04-06"
+                    priority="Should (Ola 1)"
+                    rolesText="Asesor (ver y marcar atendidas), Personal administrativo (recordatorios), Administrador (consulta regla de origen)"
+                    jsPath="src/js/pages/admin/alertas.js"
+                    summary="Panel de pendientes priorizados por falta de contacto (≤ 48 h), proformas IMAS por vencer y estudiantes en riesgo sin seguimiento."
+                    scopeDetail="Muestra en modo solo lectura la regla del Motor de Alertas (HU-11) que originó cada aviso con el plazo vigente al momento de generarse, permite marcar alertas como atendidas conservando historial y enlaza a la configuración solo para el rol Administrador."
+                }}
+            </div>
+            {{> layouts/footer }}
+        </div>
+    </div>
+
+    {{> layouts/scripts }}
+</body>
+</html>
