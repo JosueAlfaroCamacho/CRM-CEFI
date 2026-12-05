@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     {{> layouts/head pageTitle="Depuración de Duplicados" }}
 </head>
+
 <body>
     <div class="dashboard-main-wrapper">
         {{> layouts/header }}
@@ -10,24 +12,33 @@
 
         <div class="dashboard-wrapper">
             <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrador">
-                {{> components/module-placeholder
-                    section="Captación y Matrícula"
-                    title="Revisión y Depuración de Duplicados"
-                    moduleCode="M16-02"
-                    owner="Josué Alfaro"
-                    branch="feat/prospectos-duplicados"
-                    hus="HU-16-02"
-                    priority="Must (Ola 1)"
-                    rolesText="Solo Administrador"
-                    jsPath="src/js/pages/prospectos/duplicados.js"
-                    summary="Listado de pares de prospectos candidatos a duplicado para consolidar expedientes o descartar coincidencias."
-                    scopeDetail="Muestra el criterio de coincidencia que originó cada par, permite consolidar (fusionar) registros transfiriendo todo el historial de interacciones y estados hacia el expediente principal (auditado en HU-19-01), o marcar como 'No es duplicado'."
-                }}
+
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <nav aria-label="Ruta de navegación">
+                            <ol class="breadcrumb small mb-1">
+                                <li class="breadcrumb-item"><a href="/index.html">Panel Principal</a></li>
+                                <li class="breadcrumb-item">Captación y Matrícula</li>
+                                <li class="breadcrumb-item active" aria-current="page">Depuración de duplicados</li>
+                            </ol>
+                        </nav>
+                        <h1 class="pageheader-title">Revisión y Depuración de Duplicados</h1>
+                        <p class="text-muted">Pares de prospectos que coinciden por teléfono normalizado o nombre
+                            similar. Consolídalos en un solo expediente o márcalos como "No es duplicado".</p>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12" id="paresDuplicados"></div>
+                </div>
+
             </div>
             {{> layouts/footer }}
         </div>
     </div>
 
     {{> layouts/scripts }}
+    <script type="module" src="/js/pages/prospectos/duplicados.js"></script>
 </body>
+
 </html>
