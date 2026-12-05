@@ -1,33 +1,131 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     {{> layouts/head pageTitle="Carnés de Estudiante" }}
 </head>
+
 <body>
     <div class="dashboard-main-wrapper">
         {{> layouts/header }}
         {{> layouts/sidebar activePage="estudiantes-carnes" }}
 
         <div class="dashboard-wrapper">
-            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrativo,administrador">
-                {{> components/module-placeholder
-                    section="Estudiantes e IMAS"
-                    title="Generación de Carnés de Estudiante"
-                    moduleCode="M07"
-                    owner="Diego Quirós"
-                    branch="feat/carnes-estudiante"
-                    hus="HU-07-01 a HU-07-05"
-                    priority="Should (Ola 2)"
-                    rolesText="Personal administrativo (generar, vista previa y descargar), Administrador (consulta)"
-                    jsPath="src/js/pages/estudiantes/carnes.js"
-                    summary="Generación semiautomática de carnés listos para imprimir a partir del registro oficial de matrícula, con fotografía y plantilla por programa."
-                    scopeDetail="Incluye vista previa obligatoria antes de emitir (HU-07-02), validación de vigencia y alerta de regeneración si cambiaron datos del estudiante, carga validada de fotografía, descarga individual y generación masiva por grupo (HU-07-05). Usa el logo oficial /assets/brand/logo-cefi-parauniversitario.png."
-                }}
+            <div class="container-fluid dashboard-content" id="main-content"
+                data-page-roles="administrativo,administrador">
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <nav aria-label="Ruta de navegación">
+                            <ol class="breadcrumb small mb-1">
+                                <li class="breadcrumb-item"><a href="/index.html">Panel Principal</a></li>
+                                <li class="breadcrumb-item">Estudiantes e IMAS</li>
+                                <li class="breadcrumb-item active" aria-current="page">Generación de Carnés de
+                                    Estudiante</li>
+                            </ol>
+                        </nav>
+                        <h1 class="pageheader-title">Generación de Carnés de Estudiante</h1>
+                    </div>
+                </div>
+
+                <!-- Filtro por grupo y generación masiva (HU-07-05) -->
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-5">
+                                <label for="filtroGrupo" class="form-label">Grupo</label>
+                                <select class="form-select" id="filtroGrupo"></select>
+                            </div>
+                            <div class="col-md-7 d-flex flex-wrap gap-2" id="accionesGrupo">
+                                <button type="button" class="btn btn-primary" id="btnGenerarGrupo"
+                                    data-roles="administrativo">
+                                    <i class="fas fa-id-card me-1"></i>Generar carnés del grupo
+                                </button>
+                            </div>
+                        </div>
+                        <div class="alert alert-info small mt-3 mb-0 d-none" id="resultadoGrupo" role="alert"></div>
+                    </div>
+                </div>
+
+                <!-- Listado de estudiantes y estado del carné -->
+                <div class="card">
+                    <div class="card-header bg-white py-3">
+                        <h6 class="mb-0 fw-bold text-cefi-navy"><i
+                                class="fas fa-address-card me-2 text-success"></i>Estudiantes y estado del carné</h6>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Estudiante</th>
+                                        <th>Identificación</th>
+                                        <th>Programa</th>
+                                        <th>Grupo</th>
+                                        <th>Foto</th>
+                                        <th>Estado del carné</th>
+                                        <th class="text-end">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyCarnes"></tbody>
+                            </table>
+                        </div>
+                        <p class="text-muted text-center py-4 mb-0 d-none" id="mensajeVacio"></p>
+                    </div>
+                </div>
+
+                <!-- Modal vista previa (HU-07-02) -->
+                <div class="modal fade" id="modalPrevia" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Vista previa del carné</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Cerrar"></button>
+                            </div>
+                            <div class="modal-body d-flex justify-content-center" id="contenidoPrevia"></div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary"
+                                    id="btnCancelarGeneracion">Cancelar</button>
+                                <button type="button" class="btn btn-primary" id="btnConfirmarGeneracion">Confirmar y
+                                    generar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal fotografía (HU-07-04) -->
+                <div class="modal fade" id="modalFoto" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <form id="formFoto" novalidate>
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modalFotoTitulo">Fotografía del estudiante</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Cerrar"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <input type="hidden" id="fotoEstudianteId">
+                                    <div class="alert alert-danger small d-none" id="errorFoto" role="alert"></div>
+                                    <label for="fotoArchivo" class="form-label">Archivo (JPG o PNG, máximo 2 MB)</label>
+                                    <input type="file" class="form-control" id="fotoArchivo"
+                                        accept="image/png,image/jpeg">
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Cerrar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar fotografía</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
             </div>
             {{> layouts/footer }}
         </div>
     </div>
 
     {{> layouts/scripts }}
+        <script type="module" src="/js/pages/estudiantes/carnes.js"></script>
 </body>
+
 </html>
