@@ -35,6 +35,9 @@ const ACCIONES = {
   habilitar_usuario: 'Habilitar usuario',
   cambiar_plazo: 'Cambiar plazo',
   atender_alerta: 'Atender alerta',
+  cambiar_frecuencia: 'Cambiar frecuencia',
+  activar_regla: 'Activar regla',
+  desactivar_regla: 'Desactivar regla',
   verificar_integridad: 'Verificar integridad',
   exportar_bitacora: 'Exportar bitácora',
   acceso_no_autorizado: 'Acceso no autorizado'
