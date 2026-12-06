@@ -1,33 +1,261 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
+  <head>
     {{> layouts/head pageTitle="Motor de Alertas y Segundo Plano" }}
-</head>
-<body>
+  </head>
+  <body>
     <div class="dashboard-main-wrapper">
-        {{> layouts/header }}
-        {{> layouts/sidebar activePage="motor-alertas" }}
+      {{> layouts/header }} {{> layouts/sidebar activePage="motor-alertas" }}
 
-        <div class="dashboard-wrapper">
-            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrador">
-                {{> components/module-placeholder
-                    section="Control y Seguridad"
-                    title="Motor de Alertas Configurable y Proceso en Segundo Plano"
-                    moduleCode="M11 + M18"
-                    owner="Kevin Salas"
-                    branch="feat/motor-alertas"
-                    hus="HU-11-01 a HU-11-04 · HU-18-01 a HU-18-05"
-                    priority="Should / Could (Ola 2)"
-                    rolesText="Solo Administrador"
-                    jsPath="src/js/pages/admin/motor-alertas.js"
-                    summary="Administración de reglas y plazos de alerta sin tocar código, separada de la frecuencia de ejecución del proceso en segundo plano."
-                    scopeDetail="Bloquea cualquier plazo > 48 h para prospectos (HU-11-02) y cualquier frecuencia de ejecución incompatible con ese límite (HU-18-05). Incluye activación/desactivación de reglas, historial auditado de cambios, monitor de ejecuciones, reintentos y estado de envíos de correo."
-                }}
+      <div class="dashboard-wrapper">
+        <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrador">
+          <div class="row mb-3">
+            <div class="col-12">
+              <nav aria-label="Ruta de navegación">
+                <ol class="breadcrumb small mb-1">
+                  <li class="breadcrumb-item"><a href="/index.html">Panel Principal</a></li>
+                  <li class="breadcrumb-item">Control y Seguridad</li>
+                  <li class="breadcrumb-item active" aria-current="page">Motor de Alertas</li>
+                </ol>
+              </nav>
+              <h1 class="pageheader-title">Motor de Alertas y Proceso en Segundo Plano</h1>
+              <p class="text-muted small mb-0">
+                M11 + M18 · HU-11-01 a HU-11-04 · HU-18-01 a HU-18-05 · Datos ficticios de prueba
+              </p>
             </div>
-            {{> layouts/footer }}
+          </div>
+
+          <!-- KPIs -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6 col-xl-3">
+              <div class="card">
+                <div class="card-body d-flex align-items-center gap-3">
+                  <div class="icon-circle bg-primary-light text-primary"><i class="fas fa-sliders"></i></div>
+                  <div>
+                    <div class="small text-muted">Reglas activas</div>
+                    <div class="fs-4 fw-bold" id="kpiReglas">0</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+              <div class="card">
+                <div class="card-body d-flex align-items-center gap-3">
+                  <div class="icon-circle bg-info-light text-info"><i class="fas fa-clock"></i></div>
+                  <div>
+                    <div class="small text-muted">Frecuencia de ejecución</div>
+                    <div class="fs-5 fw-bold" id="kpiFrecuencia">-</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+              <div class="card">
+                <div class="card-body d-flex align-items-center gap-3">
+                  <div class="icon-circle bg-success-light text-success"><i class="fas fa-circle-check"></i></div>
+                  <div>
+                    <div class="small text-muted">Última ejecución</div>
+                    <div class="fs-5 fw-bold" id="kpiUltima">-</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+              <div class="card">
+                <div class="card-body d-flex align-items-center gap-3">
+                  <div class="icon-circle bg-danger-light text-danger">
+                    <i class="fas fa-envelope-circle-check"></i>
+                  </div>
+                  <div>
+                    <div class="small text-muted">Correos fallidos</div>
+                    <div class="fs-4 fw-bold" id="kpiCorreosFallidos">0</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header bg-white pt-3 pb-0">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <h6 class="mb-0 fw-bold text-cefi-navy">
+                  <i class="fas fa-gears me-2 text-primary"></i>Configuración del motor
+                </h6>
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary btn-sm"
+                  id="btnRestablecerMotor"
+                  title="Solo para pruebas"
+                >
+                  <i class="fas fa-rotate-left me-1"></i>Restablecer datos
+                </button>
+              </div>
+              <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                  <button
+                    class="nav-link active"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tabReglas"
+                    type="button"
+                    role="tab"
+                  >
+                    Reglas y plazos
+                  </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabProceso" type="button" role="tab">
+                    Proceso en segundo plano
+                  </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabCorreos" type="button" role="tab">
+                    Envíos de correo
+                  </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabHistorial" type="button" role="tab">
+                    Historial de cambios
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div class="card-body">
+              <div class="tab-content">
+                <!-- Reglas -->
+                <div class="tab-pane fade show active" id="tabReglas" role="tabpanel">
+                  <div class="alert alert-info small">
+                    Los plazos se cambian aquí, sin tocar código. Para prospectos el plazo nunca puede superar
+                    <strong>48 h</strong> (HU-11-02), y se valida junto con la frecuencia de ejecución (HU-18-05).
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                      <thead>
+                        <tr>
+                          <th>Código</th>
+                          <th>Regla</th>
+                          <th>Plazo</th>
+                          <th>Límite</th>
+                          <th>Activa</th>
+                          <th class="text-end">Acción</th>
+                        </tr>
+                      </thead>
+                      <tbody id="reglasTbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Proceso -->
+                <div class="tab-pane fade" id="tabProceso" role="tabpanel">
+                  <div class="row g-3 mb-4">
+                    <div class="col-lg-6">
+                      <label for="frecuenciaSelect" class="form-label fw-medium"
+                        >Frecuencia de ejecución del proceso</label
+                      >
+                      <div class="input-group mb-2">
+                        <select id="frecuenciaSelect" class="form-select"></select>
+                        <button type="button" class="btn btn-primary" id="btnGuardarFrecuencia">Guardar</button>
+                      </div>
+                      <div class="alert alert-success small mb-0" id="frecuenciaAviso" role="status"></div>
+                    </div>
+                    <div class="col-lg-6 d-flex align-items-end justify-content-lg-end">
+                      <button type="button" class="btn btn-outline-primary" id="btnEjecutarAhora">
+                        <i class="fas fa-play me-1"></i>Ejecutar ahora
+                      </button>
+                    </div>
+                  </div>
+
+                  <h6 class="fw-bold text-cefi-navy">Monitor de ejecuciones</h6>
+                  <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                      <thead>
+                        <tr>
+                          <th>ID</th>
+                          <th>Fecha</th>
+                          <th>Origen</th>
+                          <th>Alertas</th>
+                          <th>Duración</th>
+                          <th>Intento</th>
+                          <th>Estado</th>
+                          <th class="text-end">Acción</th>
+                        </tr>
+                      </thead>
+                      <tbody id="ejecucionesTbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Correos -->
+                <div class="tab-pane fade" id="tabCorreos" role="tabpanel">
+                  <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                      <thead>
+                        <tr>
+                          <th>Fecha</th>
+                          <th>Destinatario</th>
+                          <th>Asunto</th>
+                          <th>Estado</th>
+                          <th>Intentos</th>
+                          <th class="text-end">Acción</th>
+                        </tr>
+                      </thead>
+                      <tbody id="correosTbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Historial -->
+                <div class="tab-pane fade" id="tabHistorial" role="tabpanel">
+                  <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                      <thead>
+                        <tr>
+                          <th>Fecha</th>
+                          <th>Usuario</th>
+                          <th>Elemento</th>
+                          <th>Campo</th>
+                          <th>Cambio</th>
+                        </tr>
+                      </thead>
+                      <tbody id="historialTbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modal: editar plazo -->
+          <div class="modal fade" id="plazoModal" tabindex="-1" aria-labelledby="plazoModalTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content">
+                <form id="plazoForm" novalidate>
+                  <div class="modal-header">
+                    <h5 class="modal-title" id="plazoModalTitle">Editar plazo de la regla</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                  </div>
+                  <div class="modal-body">
+                    <div class="alert alert-danger small d-none" id="plazoError" role="alert"></div>
+                    <input type="hidden" name="id" />
+                    <p class="fw-semibold" id="plazoReglaNombre"></p>
+                    <label for="plazoInput" class="form-label">Plazo (horas)</label>
+                    <input type="number" id="plazoInput" name="plazo" class="form-control" min="1" step="1" required />
+                    <div class="form-text" id="plazoHint"></div>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Guardar</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
         </div>
+        {{> layouts/footer }}
+      </div>
     </div>
 
     {{> layouts/scripts }}
-</body>
+    <script type="module" src="/js/pages/admin/motor-alertas.js"></script>
+  </body>
 </html>
