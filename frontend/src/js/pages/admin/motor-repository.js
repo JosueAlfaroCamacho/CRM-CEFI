@@ -3,6 +3,7 @@
 
 import { storage } from '../../core/storage.js';
 import { getActiveUser } from '../../core/roles.js';
+import { registrarAuditoria } from './audit-log.js';
 import { MAX_HORAS_SEGUIMIENTO } from '../../core/constants.js';
 
 const K = {
@@ -169,6 +170,12 @@ function semillaCorreos() {
 /** Peor caso de detección = plazo de la regla + intervalo entre ejecuciones (en horas) */
 export const peorCaso = (plazoHoras, frecuenciaMin) => plazoHoras + frecuenciaMin / 60;
 
+const accionAuditoria = (campo, despues) => {
+  if (campo === 'Plazo (h)') return 'cambiar_plazo';
+  if (campo === 'Frecuencia') return 'cambiar_frecuencia';
+  return despues === 'Activa' ? 'activar_regla' : 'desactivar_regla';
+};
+
 export class MotorRepository {
   #leer(clave, semilla) {
     let datos = storage.get(clave);
@@ -191,6 +198,11 @@ export class MotorRepository {
       despues: String(despues)
     });
     storage.set(K.historial, lista);
+    registrarAuditoria(
+      'Motor de Alertas',
+      accionAuditoria(campo, despues),
+      `${regla}: ${campo} ${antes} → ${despues}`
+    );
   }
 
   // ---------- Reglas (HU-11-01 a HU-11-04) ----------

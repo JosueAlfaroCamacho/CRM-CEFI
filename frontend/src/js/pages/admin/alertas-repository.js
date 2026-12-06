@@ -4,6 +4,7 @@
 
 import { storage } from '../../core/storage.js';
 import { MAX_HORAS_SEGUIMIENTO } from '../../core/constants.js';
+import { registrarAuditoria } from './audit-log.js';
 
 const KEY = 'alertas';
 const HORA = 3600 * 1000;
@@ -172,6 +173,11 @@ export class AlertasRepository {
     alerta.atendidaEn = new Date().toISOString();
     alerta.nota = nota.trim();
     storage.set(KEY, datos);
+    registrarAuditoria(
+      'Alertas',
+      'atender_alerta',
+      `Alerta ${alerta.id} (${alerta.sujeto}) marcada como atendida`
+    );
     return { ok: true, alerta };
   }
 
