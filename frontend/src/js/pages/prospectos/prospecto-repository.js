@@ -1,6 +1,7 @@
 import { storage } from '../../core/storage.js';
 import { PROSPECT_STATES } from '../../core/state-machine.js';
 import { getActiveUser } from '../../core/roles.js';
+import { PROSPECTOS_SEED } from './prospectos-seed.js';
 
 const KEY = 'prospectos';
 const KEY_DESCARTADOS = 'duplicados_descartados';
@@ -10,7 +11,12 @@ const pairKey = (a, b) => [a, b].sort().join('|');
 
 export class ProspectoRepository {
   getAll() {
-    return storage.get(KEY, []);
+    const guardados = storage.get(KEY); // null solo si nunca se ha guardado nada
+    if (guardados === null) {
+      storage.set(KEY, PROSPECTOS_SEED);
+      return [...PROSPECTOS_SEED];
+    }
+    return guardados;
   }
 
   // Matriz de roles: el asesor solo ve sus prospectos
