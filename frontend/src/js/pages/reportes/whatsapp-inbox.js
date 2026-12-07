@@ -25,7 +25,7 @@ function buscarMiembro(email) {
 /**
  * Obtiene la nota interna pendiente SOLO si el chat está asignado al usuario actual.
  */
-function obtenerNotaActiva(chat, usuarioActual) {
+export function obtenerNotaActiva(chat, usuarioActual) {
   if (!usuarioActual || chat.asesorEmail !== usuarioActual.email) {
     return null;
   }
@@ -170,19 +170,29 @@ function crearConversacionesIniciales() {
   ];
 }
 
+export function obtenerConversacionesWhatsApp() {
+  const saved = storage.get(KEY_CHATS);
+  if (Array.isArray(saved) && saved.length > 0) {
+    return saved;
+  }
+  const iniciales = crearConversacionesIniciales();
+  storage.set(KEY_CHATS, iniciales);
+  return iniciales;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   if (!$('waListaChats')) {
     return;
   }
 
-  let chats = storage.get(KEY_CHATS);
-  if (!Array.isArray(chats) || chats.length === 0) {
-    chats = crearConversacionesIniciales();
-    storage.set(KEY_CHATS, chats);
-  }
+  const chats = obtenerConversacionesWhatsApp();
+
+  const params = new URLSearchParams(window.location.search);
+  const chatSolicitado = params.get('chat');
+  const chatInicial = chats.find((c) => c.id === chatSolicitado) || chats[0];
 
   let filtroActivo = 'todos';
-  let chatActivoId = chats[0].id;
+  let chatActivoId = chatInicial.id;
   let conectadoSimulado = false;
 
   const metaModal = window.bootstrap ? new window.bootstrap.Modal($('waMetaModal')) : null;
@@ -393,6 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     chat.asesorEmail = destino ? destino.email : null;
+    chat.asignadoPor = destino ? actor.name : null;
     const notaLimpia = nota.trim();
     const resumenAccion = destino
       ? `${actor.name} asignó este chat a ${destino.name} (${destino.roleLabel})`
