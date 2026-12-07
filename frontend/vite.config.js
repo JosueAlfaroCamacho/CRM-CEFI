@@ -113,7 +113,10 @@ export default defineConfig({
       '@scss': resolve(rootDir, 'src/scss'),
       '@js': resolve(rootDir, 'src/js'),
       '@assets': resolve(rootDir, 'src/assets'),
-      '@components': resolve(rootDir, 'src/js/components'),
+      '@models': resolve(rootDir, 'src/js/models'),
+      '@views': resolve(rootDir, 'src/js/views'),
+      '@controllers': resolve(rootDir, 'src/js/controllers'),
+      '@components': resolve(rootDir, 'src/js/views/components'),
       '@utils': resolve(rootDir, 'src/js/utils'),
       '@core': resolve(rootDir, 'src/js/core')
     }

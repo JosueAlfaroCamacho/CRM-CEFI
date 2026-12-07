@@ -2,11 +2,11 @@
 
 import * as bootstrap from 'bootstrap';
 import { logger } from './utils/logger.js';
-import { initSidebar } from './components/sidebar.js';
-import { initTooltips } from './components/tooltips.js';
-import { initPopovers } from './components/popovers.js';
-import { initFormValidation } from './components/form-validation.js';
-import { initAllDataTables } from './components/datatables.js';
+import { initSidebar } from './views/components/sidebar.js';
+import { initTooltips } from './views/components/tooltips.js';
+import { initPopovers } from './views/components/popovers.js';
+import { initFormValidation } from './views/components/form-validation.js';
+import { initAllDataTables } from './views/components/datatables.js';
 import { ensureAuthenticated, initRoleSession } from './core/roles.js';
 
 // Exponer Bootstrap globalmente para compatibilidad con vistas del equipo
