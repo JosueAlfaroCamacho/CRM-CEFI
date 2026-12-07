@@ -54,15 +54,6 @@ export const navigation = [
   },
 
   {
-    id: 'prospectos-conversion',
-    label: 'Conversión de Prospectos',
-    icon: 'fa-chart-line',
-    href: '/pages/prospectos/conversion.html',
-    roles: ['administrativo', 'direccion', 'administrador'],
-    owner: 'Josué'
-  },
-
-  {
     id: 'matricula-registro',
     label: 'Matrícula Oficial',
     icon: 'fa-user-graduate',
