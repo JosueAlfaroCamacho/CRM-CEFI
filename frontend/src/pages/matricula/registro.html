@@ -1,33 +1,220 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
+  <head>
     {{> layouts/head pageTitle="Matrícula Oficial" }}
-</head>
-<body>
-    <div class="dashboard-main-wrapper">
-        {{> layouts/header }}
-        {{> layouts/sidebar activePage="matricula-registro" }}
+  </head>
 
-        <div class="dashboard-wrapper">
-            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrativo,direccion,administrador">
-                {{> components/module-placeholder
-                    section="Captación y Matrícula"
-                    title="Registro y Consolidación de Estudiantes Matriculados"
-                    moduleCode="M09"
-                    owner="Josué Alfaro"
-                    branch="feat/matricula-consolidacion"
-                    hus="HU-09-01 a HU-09-05"
-                    priority="Must (Ola 1)"
-                    rolesText="Personal administrativo (CRUD), Dirección y Administrador (solo consulta)"
-                    jsPath="src/js/pages/prospectos/matricula.js"
-                    summary="Proceso único oficial de matrícula (desde prospecto o directa), consulta por programa y grupo, edición de datos e incorporación desde Google Forms/Sheets."
-                    scopeDetail="Valida que el grupo pertenezca al programa, evita duplicar por número de identificación, actualiza automáticamente el estado del prospecto a 'Matriculado' y dispara la marca de no vigencia de carné cuando cambian datos clave (HU-09-05)."
-                }}
+  <body>
+    <div class="dashboard-main-wrapper">
+      {{> layouts/header }} {{> layouts/sidebar activePage="matricula-registro" }}
+
+      <div class="dashboard-wrapper">
+        <div
+          class="container-fluid dashboard-content"
+          id="main-content"
+          data-page-roles="administrativo,direccion,administrador"
+        >
+          <div class="row mb-3">
+            <div class="col-12">
+              <nav aria-label="Ruta de navegación">
+                <ol class="breadcrumb small mb-1">
+                  <li class="breadcrumb-item"><a href="/index.html">Panel Principal</a></li>
+                  <li class="breadcrumb-item">Captación y Matrícula</li>
+                  <li class="breadcrumb-item active" aria-current="page">Matrícula Oficial</li>
+                </ol>
+              </nav>
+              <h1 class="pageheader-title">Registro y Consolidación de Estudiantes Matriculados</h1>
             </div>
-            {{> layouts/footer }}
+          </div>
+
+          <div class="row g-3 mb-3">
+            <!-- Registro de matrícula (HU-09-01) -->
+            <div class="col-lg-7" data-roles="administrativo">
+              <div class="card h-100">
+                <div class="card-header bg-white py-3">
+                  <h6 class="mb-0 fw-bold text-cefi-navy">
+                    <i class="fas fa-user-graduate me-2 text-success"></i>Registrar matrícula oficial
+                  </h6>
+                </div>
+                <div class="card-body">
+                  <div id="prospectoBanner" class="alert alert-info small" hidden>
+                    <i class="fas fa-link me-1"></i><span id="prospectoBannerTexto"></span>
+                  </div>
+                  <form id="matriculaForm" novalidate>
+                    <div class="row g-3">
+                      <div class="col-md-6">
+                        <label for="nombre" class="form-label">Nombre completo *</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" autocomplete="off" />
+                      </div>
+                      <div class="col-md-6">
+                        <label for="identificacion" class="form-label">Número de identificación *</label>
+                        <input
+                          type="text"
+                          class="form-control"
+                          id="identificacion"
+                          name="identificacion"
+                          autocomplete="off"
+                        />
+                      </div>
+                      <div class="col-md-6">
+                        <label for="telefono" class="form-label">Teléfono *</label>
+                        <input type="tel" class="form-control" id="telefono" name="telefono" autocomplete="off" />
+                      </div>
+                      <div class="col-md-6">
+                        <label for="correo" class="form-label">Correo electrónico</label>
+                        <input type="email" class="form-control" id="correo" name="correo" autocomplete="off" />
+                      </div>
+                      <div class="col-md-6">
+                        <label for="programaId" class="form-label">Programa *</label>
+                        <select class="form-select" id="programaId" name="programaId"></select>
+                      </div>
+                      <div class="col-md-6">
+                        <label for="grupoId" class="form-label">Grupo *</label>
+                        <select class="form-select" id="grupoId" name="grupoId"></select>
+                      </div>
+                      <div class="col-md-6">
+                        <label for="fechaMatricula" class="form-label">Fecha de matrícula *</label>
+                        <input type="date" class="form-control" id="fechaMatricula" name="fechaMatricula" />
+                      </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-3">
+                      <i class="fas fa-save me-1"></i>Registrar matrícula
+                    </button>
+                  </form>
+                  <div id="matriculaResultado" class="alert alert-success small mt-3 mb-0" role="status" hidden></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Incorporación desde formulario (HU-09-03) -->
+            <div class="col-lg-5" data-roles="administrativo">
+              <div class="card h-100">
+                <div class="card-header bg-white py-3">
+                  <h6 class="mb-0 fw-bold text-cefi-navy">
+                    <i class="fab fa-google me-2 text-primary"></i>Incorporar desde formulario de matrícula
+                  </h6>
+                </div>
+                <div class="card-body">
+                  <p class="small text-muted">
+                    Respuestas nuevas del formulario de CEFI pendientes de incorporar:
+                    <strong id="importPendientes">0</strong>
+                  </p>
+                  <button type="button" class="btn btn-outline-primary mb-3" id="btnImportar">
+                    <i class="fas fa-file-import me-1"></i>Incorporar respuestas
+                  </button>
+                  <div id="importResultado"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Consulta por programa y grupo (HU-09-02) -->
+          <div class="row">
+            <div class="col-12">
+              <div class="card">
+                <div
+                  class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2"
+                >
+                  <h6 class="mb-0 fw-bold text-cefi-navy">
+                    <i class="fas fa-list me-2 text-primary"></i>Estudiantes matriculados
+                  </h6>
+                  <div class="d-flex flex-wrap gap-2">
+                    <select
+                      id="filtroPrograma"
+                      class="form-select form-select-sm"
+                      style="width: 260px; max-width: 100%"
+                      aria-label="Filtrar por programa"
+                    ></select>
+                    <select
+                      id="filtroGrupo"
+                      class="form-select form-select-sm"
+                      style="width: 200px; max-width: 100%"
+                      aria-label="Filtrar por grupo"
+                    ></select>
+                  </div>
+                </div>
+                <div class="card-body p-0">
+                  <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                      <thead class="table-light">
+                        <tr>
+                          <th>Nombre</th>
+                          <th>Identificación</th>
+                          <th>Teléfono</th>
+                          <th>Programa</th>
+                          <th>Grupo</th>
+                          <th>Fecha de matrícula</th>
+                          <th>Carné</th>
+                          <th data-roles="administrativo"></th>
+                        </tr>
+                      </thead>
+                      <tbody id="estudiantesTbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
+        {{> layouts/footer }}
+      </div>
+    </div>
+
+    <!-- Edición de estudiante (HU-09-05) -->
+    <div class="modal fade" id="editarModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Editar datos del estudiante</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <form id="editarForm" novalidate>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Nombre completo *</label>
+                  <input type="text" class="form-control" name="nombre" autocomplete="off" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Número de identificación *</label>
+                  <input type="text" class="form-control" name="identificacion" autocomplete="off" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Teléfono *</label>
+                  <input type="tel" class="form-control" name="telefono" autocomplete="off" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Correo electrónico</label>
+                  <input type="email" class="form-control" name="correo" autocomplete="off" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Programa *</label>
+                  <select class="form-select" name="programaId"></select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Grupo *</label>
+                  <select class="form-select" name="grupoId"></select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Fecha de matrícula *</label>
+                  <input type="date" class="form-control" name="fechaMatricula" />
+                </div>
+              </div>
+              <p class="small text-muted mt-3 mb-0">
+                Si cambia el nombre, la identificación o el programa, el carné vigente dejará de ser vigente y deberá
+                regenerarse.
+              </p>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" form="editarForm" class="btn btn-primary">Guardar cambios</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     {{> layouts/scripts }}
-</body>
+    <script type="module" src="/js/pages/prospectos/matricula.js"></script>
+  </body>
 </html>

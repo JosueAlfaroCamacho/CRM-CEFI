@@ -43,6 +43,16 @@ export const navigation = [
     roles: ['administrador'],
     owner: 'Josué'
   },
+
+  {
+    id: 'prospectos-conversion',
+    label: 'Conversión de Prospectos',
+    icon: 'fa-chart-line',
+    href: '/pages/prospectos/conversion.html',
+    roles: ['administrativo', 'direccion', 'administrador'],
+    owner: 'Josué'
+  },
+
   {
     id: 'matricula-registro',
     label: 'Matrícula Oficial',

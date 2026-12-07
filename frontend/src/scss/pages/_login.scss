@@ -1,0 +1,340 @@
+// Estilos de Autenticación — CEFI Smart Closer (M14: HU-14-04 / HU-14-05)
+// Diseño corporativo inspirado en el Manual de Identidad Corporativa CEFI
+
+.cefi-auth-shell {
+  min-height: 100vh;
+  background-color: #f4f7fa;
+  display: flex;
+  flex-direction: column;
+}
+
+.cefi-auth-split {
+  flex: 1;
+  display: flex;
+  min-height: 100vh;
+}
+
+// Panel izquierdo: Identidad Corporativa CEFI (Azul Marino 3025C + acento Lima 375C)
+.cefi-auth-brand-pane {
+  position: relative;
+  flex: 0 0 46%;
+  background: linear-gradient(155deg, $cefi-navy 0%, #08395b 52%, $cefi-blue 100%);
+  color: $white;
+  padding: 3rem 3.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+
+  // Corte geométrico diagonal inspirado en la portada del Manual de Identidad CEFI
+  &::before {
+    content: "";
+    position: absolute;
+    right: -120px;
+    bottom: -140px;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba($cefi-lime, 0.2) 0%, rgba($cefi-lime, 0) 68%);
+    pointer-events: none;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 5px;
+    background: linear-gradient(90deg, $cefi-green 0%, $cefi-green-bright 55%, $cefi-lime 100%);
+  }
+
+  .cefi-auth-logo-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .cefi-auth-logo-img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    background-color: $white;
+    border-radius: 50%;
+    padding: 5px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+    flex-shrink: 0;
+  }
+
+  .cefi-auth-brand-title {
+    font-family: $font-family-display;
+    font-size: 2.35rem;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    color: $white;
+  }
+
+  .cefi-auth-brand-tagline {
+    font-size: 0.85rem;
+    color: $cefi-lime;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .cefi-auth-accent-bar {
+    width: 56px;
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, $cefi-lime 0%, $cefi-green-bright 100%);
+    margin: 1.5rem 0;
+  }
+
+  .cefi-auth-headline {
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: $white;
+    max-width: 420px;
+  }
+
+  .cefi-auth-feature-list {
+    list-style: none;
+    padding: 0;
+    margin: 1.75rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+
+    li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+      color: rgba($white, 0.88);
+    }
+
+    .cefi-auth-feature-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background-color: rgba($white, 0.12);
+      color: $cefi-lime;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+  }
+
+  .cefi-auth-brand-footer {
+    font-size: 0.78rem;
+    color: rgba($white, 0.65);
+    position: relative;
+    z-index: 1;
+  }
+}
+
+// Panel derecho: Formulario limpio y espacioso
+.cefi-auth-form-pane {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  background-color: $white;
+}
+
+.cefi-auth-form-box {
+  width: 100%;
+  max-width: 420px;
+}
+
+.cefi-auth-mobile-brand {
+  display: none;
+  text-align: center;
+  margin-bottom: 1.75rem;
+
+  img {
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
+    background-color: $white;
+    border-radius: 50%;
+    padding: 4px;
+    box-shadow: 0 4px 14px rgba($cefi-navy, 0.14);
+  }
+}
+
+.cefi-auth-input-group {
+  position: relative;
+
+  .cefi-input-icon {
+    position: absolute;
+    left: 0.95rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: $gray-400;
+    pointer-events: none;
+    font-size: 0.9rem;
+  }
+
+  .form-control {
+    padding-left: 2.55rem;
+    padding-top: 0.68rem;
+    padding-bottom: 0.68rem;
+    font-size: 0.94rem;
+    border-radius: 0.55rem;
+    border-color: $gray-300;
+    background-color: $gray-50;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &:focus {
+      background-color: $white;
+      border-color: $cefi-blue;
+      box-shadow: 0 0 0 0.2rem rgba($cefi-blue, 0.15);
+    }
+  }
+
+  .cefi-password-toggle {
+    position: absolute;
+    right: 0.45rem;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    color: $gray-500;
+    padding: 0.35rem 0.5rem;
+    border-radius: 0.4rem;
+    cursor: pointer;
+
+    &:hover {
+      color: $cefi-navy;
+      background-color: $gray-100;
+    }
+  }
+
+  .form-control.has-toggle {
+    padding-right: 2.75rem;
+  }
+}
+
+.cefi-auth-submit {
+  padding-top: 0.72rem;
+  padding-bottom: 0.72rem;
+  border-radius: 0.55rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  background: linear-gradient(90deg, $cefi-navy 0%, $cefi-blue 100%);
+  border: 0;
+  color: $white;
+  box-shadow: 0 6px 16px rgba($cefi-navy, 0.18);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    opacity 0.15s ease;
+
+  &:hover,
+  &:focus {
+    color: $white;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba($cefi-navy, 0.24);
+  }
+}
+
+// Acordeón discreto de cuentas demo (para pruebas sin ensuciar el formulario)
+.cefi-demo-drawer {
+  margin-top: 1.75rem;
+  border: 1px solid $gray-200;
+  border-radius: 0.65rem;
+  background-color: $gray-50;
+
+  summary {
+    list-style: none;
+    padding: 0.62rem 0.85rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: $gray-600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    .cefi-chevron {
+      font-size: 0.7rem;
+      transition: transform 0.2s ease;
+    }
+  }
+
+  &[open] summary {
+    border-bottom: 1px solid $gray-200;
+
+    .cefi-chevron {
+      transform: rotate(180deg);
+    }
+  }
+
+  .cefi-demo-grid {
+    padding: 0.75rem 0.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .cefi-demo-pill {
+    border: 1px solid $gray-300;
+    background-color: $white;
+    color: $cefi-navy;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 0.28rem 0.62rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &:hover {
+      border-color: $cefi-blue;
+      background-color: rgba($cefi-blue, 0.06);
+    }
+
+    &.is-disabled-demo {
+      border-color: rgba($danger, 0.35);
+      color: $danger;
+
+      &:hover {
+        background-color: rgba($danger, 0.06);
+      }
+    }
+  }
+}
+
+@media (max-width: 991.98px) {
+  .cefi-auth-brand-pane {
+    display: none;
+  }
+
+  .cefi-auth-form-pane {
+    background: linear-gradient(160deg, #f4f7fa 0%, #e9f1f7 100%);
+    padding: 1.5rem 1rem;
+  }
+
+  .cefi-auth-form-box {
+    background-color: $white;
+    border-radius: 0.9rem;
+    border-top: 4px solid $cefi-lime;
+    padding: 2rem 1.5rem;
+    box-shadow: 0 12px 32px rgba($cefi-navy, 0.1);
+  }
+
+  .cefi-auth-mobile-brand {
+    display: block;
+  }
+}

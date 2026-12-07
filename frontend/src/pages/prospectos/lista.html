@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 
 <head>
@@ -7,13 +7,11 @@
 
 <body>
     <div class="dashboard-main-wrapper">
-        {{> layouts/header }}
-        {{> layouts/sidebar activePage="prospectos-lista" }}
+        {{> layouts/header }} {{> layouts/sidebar activePage="prospectos-lista" }}
 
         <div class="dashboard-wrapper">
             <div class="container-fluid dashboard-content" id="main-content"
                 data-page-roles="asesor,administrativo,administrador">
-
                 <div class="row mb-3">
                     <div class="col-12">
                         <nav aria-label="Ruta de navegación">
@@ -32,20 +30,21 @@
                     <div class="col-lg-4" data-roles="asesor">
                         <div class="card">
                             <div class="card-header bg-white py-3">
-                                <h6 class="mb-0 fw-bold text-cefi-navy"><i
-                                        class="fas fa-user-plus me-2 text-success"></i>Registro rápido</h6>
+                                <h6 class="mb-0 fw-bold text-cefi-navy">
+                                    <i class="fas fa-user-plus me-2 text-success"></i>Registro rápido
+                                </h6>
                             </div>
                             <div class="card-body">
                                 <form id="prospectoForm" novalidate>
                                     <div class="mb-3">
                                         <label for="nombre" class="form-label">Nombre completo *</label>
                                         <input type="text" class="form-control" id="nombre" name="nombre"
-                                            autocomplete="off">
+                                            autocomplete="off" />
                                     </div>
                                     <div class="mb-3">
                                         <label for="telefono" class="form-label">Número de contacto *</label>
                                         <input type="tel" class="form-control" id="telefono" name="telefono"
-                                            placeholder="+506 8888-8888" autocomplete="off">
+                                            placeholder="+506 8888-8888" autocomplete="off" />
                                     </div>
                                     <div class="mb-3">
                                         <label for="medioCaptacion" class="form-label">Medio de captación *</label>
@@ -60,7 +59,7 @@
                                         <label for="fechaPrimerContacto" class="form-label">Fecha del primer contacto
                                             *</label>
                                         <input type="date" class="form-control" id="fechaPrimerContacto"
-                                            name="fechaPrimerContacto">
+                                            name="fechaPrimerContacto" />
                                     </div>
                                     <button type="submit" class="btn btn-primary w-100">
                                         <i class="fas fa-save me-1"></i>Guardar prospecto
@@ -73,13 +72,27 @@
                     <!-- Listado -->
                     <div class="col-lg-8">
                         <div class="card">
-                            <div
-                                class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                                <h6 class="mb-0 fw-bold text-cefi-navy"><i
-                                        class="fas fa-list me-2 text-primary"></i>Listado de prospectos</h6>
-                                <input type="search" id="prospectoBuscar" class="form-control form-control-sm"
-                                    style="width: 280px; max-width: 100%;" placeholder="Buscar por nombre o teléfono"
-                                    aria-label="Buscar por nombre o teléfono">
+                            <div class="card-header bg-white py-3">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                    <h6 class="mb-0 fw-bold text-cefi-navy">
+                                        <i class="fas fa-list me-2 text-primary"></i>Listado de prospectos
+                                        <span class="badge bg-light text-dark ms-1" id="prospectosContador">0</span>
+                                    </h6>
+                                    <input type="search" id="prospectoBuscar" class="form-control form-control-sm"
+                                        style="width: 280px; max-width: 100%" placeholder="Buscar por nombre o teléfono"
+                                        aria-label="Buscar por nombre o teléfono" />
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <select id="filtroPrograma" class="form-select form-select-sm"
+                                        style="width: 260px; max-width: 100%"
+                                        aria-label="Filtrar por programa de interés"></select>
+                                    <select id="filtroEstado" class="form-select form-select-sm"
+                                        style="width: 200px; max-width: 100%" aria-label="Filtrar por estado"></select>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm"
+                                        id="btnLimpiarFiltros">
+                                        Limpiar filtros
+                                    </button>
+                                </div>
                             </div>
                             <div class="card-body p-0">
                                 <div class="table-responsive">
@@ -89,8 +102,9 @@
                                                 <th>Nombre</th>
                                                 <th>Teléfono</th>
                                                 <th>Programa</th>
-                                                <th>Estado</th>
+                                                <th>Medio de captación</th>
                                                 <th>Primer contacto</th>
+                                                <th>Estado</th>
                                             </tr>
                                         </thead>
                                         <tbody id="prospectosTbody"></tbody>
@@ -100,7 +114,6 @@
                         </div>
                     </div>
                 </div>
-
             </div>
             {{> layouts/footer }}
         </div>
