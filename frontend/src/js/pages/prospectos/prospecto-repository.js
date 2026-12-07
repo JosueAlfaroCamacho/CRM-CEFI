@@ -1,14 +1,16 @@
 import { storage } from '../../core/storage.js';
-import { PROSPECT_STATES } from '../../core/state-machine.js';
+import { PROSPECT_STATES, canTransition } from '../../core/state-machine.js';
 import { getActiveUser } from '../../core/roles.js';
+import { registrarAuditoria } from '../admin/audit-log.js';
 import { PROSPECTOS_SEED } from './prospectos-seed.js';
-import { canTransition } from '../../core/state-machine.js';
+import { EstudianteRepository } from './estudiante-repository.js';
 
 const KEY = 'prospectos';
 const KEY_DESCARTADOS = 'duplicados_descartados';
-const KEY_AUDITORIA = 'auditoria'; // placeholder de HU-19-01
 
 const pairKey = (a, b) => [a, b].sort().join('|');
+const nuevoId = (prefijo) => `${prefijo}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+const labelEstado = (id) => PROSPECT_STATES[id]?.label || id;
 
 export class ProspectoRepository {
   getAll() {
@@ -35,31 +37,49 @@ export class ProspectoRepository {
   create(data, { confirmadoPersonaDistinta = false } = {}) {
     const user = getActiveUser();
     const now = new Date().toISOString();
+    const estadoInicial = Object.values(PROSPECT_STATES).find((s) => s.isInitial).id;
     const prospecto = {
-      id: `p_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      id: nuevoId('p'),
       nombre: data.nombre,
       telefono: data.telefono,
       medioCaptacion: data.medioCaptacion,
       programaInteres: data.programaInteres,
       fechaPrimerContacto: data.fechaPrimerContacto,
-      estado: Object.values(PROSPECT_STATES).find((s) => s.isInitial).id,
+      estado: estadoInicial,
       asesorId: user.email,
       confirmadoPersonaDistinta,
       interacciones: [],
-      historialEstados: [{ anterior: null, nuevo: 'contactado', fecha: now, usuario: user.name }],
+      historialEstados: [{ anterior: null, nuevo: estadoInicial, fecha: now, usuario: user.name }],
       creadoEn: now
     };
     storage.set(KEY, [...this.getAll(), prospecto]);
+
+    // HU-19-01 esc. 1: creación de prospectos
+    registrarAuditoria(
+      'Prospectos',
+      'crear_prospecto',
+      `Prospecto ${prospecto.id} (${prospecto.nombre}). Valor anterior: sin registro. Valor nuevo: estado ${labelEstado(estadoInicial)}, programa ${prospecto.programaInteres}, medio ${prospecto.medioCaptacion}${confirmadoPersonaDistinta ? ', confirmado manualmente como persona distinta' : ''}`
+    );
     return prospecto;
   }
 
-  // HU-16-01 esc. 1: agrega interacción al expediente existente
-  addInteraccion(id, nota) {
+  // HU-01-02: interacción con fecha, medio y comentario.
+  // Se conserva "nota" (= comentario) porque Smart Closer (HU-12) lee i.nota.
+  // Acepta también un texto simple por compatibilidad con código anterior.
+  addInteraccion(id, data) {
+    const d = typeof data === 'string' ? { comentario: data } : data;
     const user = getActiveUser();
     const all = this.getAll();
     const p = all.find((x) => x.id === id);
     if (!p) return null;
-    p.interacciones.push({ nota, fecha: new Date().toISOString(), usuario: user.name });
+    p.interacciones.push({
+      id: nuevoId('i'),
+      fecha: d.fecha || new Date().toISOString(),
+      medio: d.medio || '',
+      comentario: d.comentario,
+      nota: d.comentario,
+      usuario: user.name
+    });
     storage.set(KEY, all);
     return p;
   }
@@ -70,28 +90,54 @@ export class ProspectoRepository {
     const all = this.getAll();
     const p = all.find((x) => x.id === id);
     if (!p) throw new Error('Expediente no encontrado');
-    if (!canTransition(p.estado, nuevo)) throw new Error('Transición no permitida por la matriz de estados');
+    if (!canTransition(p.estado, nuevo))
+      throw new Error('Transición no permitida por la matriz de estados');
 
-    const entry = { anterior: p.estado, nuevo, fecha: new Date().toISOString(), usuario: user.name };
+    const anterior = p.estado;
+    const entry = { anterior, nuevo, fecha: new Date().toISOString(), usuario: user.name };
     if (motivo) entry.motivo = motivo;
     if (motivo === 'otro' && descripcion) entry.descripcion = descripcion;
     if (nota) entry.nota = nota;
+    // HU-17-03 esc. 1: al reactivar desde "no matriculado" se conserva el motivo de cierre anterior en la bitácora
+    if (anterior === 'no_matriculado' && nuevo === 'en_seguimiento' && p.motivoNoMatricula) {
+      entry.motivoCierreAnterior = { ...p.motivoNoMatricula };
+    }
 
     p.estado = nuevo;
     if (nuevo === 'no_matriculado') p.motivoNoMatricula = { motivo, descripcion };
     p.historialEstados.push(entry);
 
     storage.set(KEY, all);
+
+    // HU-19-01 esc. 1: cambios de estado
+    registrarAuditoria(
+      'Estados',
+      'cambiar_estado',
+      `Prospecto ${p.id} (${p.nombre}). Valor anterior: ${labelEstado(anterior)}. Valor nuevo: ${labelEstado(nuevo)}${motivo ? `. Motivo: ${motivo}${descripcion ? ` (${descripcion})` : ''}` : ''}${nota ? `. Nota: ${nota}` : ''}`
+    );
     return p;
   }
 
   // HU-16-02 esc. 2: fusiona secundario dentro del principal
   merge(principalId, secundarioId) {
-    const user = getActiveUser();
     const all = this.getAll();
     const principal = all.find((p) => p.id === principalId);
     const secundario = all.find((p) => p.id === secundarioId);
     if (!principal || !secundario) throw new Error('Expediente no encontrado');
+
+    // CORRECCIÓN: si el secundario ya tenía una matrícula vinculada, el vínculo debe pasar al principal;
+    // antes quedaba apuntando a un expediente que ya no existía.
+    const estudiantes = new EstudianteRepository();
+    const estPrincipal = estudiantes.findByProspecto(principalId);
+    const estSecundario = estudiantes.findByProspecto(secundarioId);
+    if (estPrincipal && estSecundario && estPrincipal.id !== estSecundario.id) {
+      throw new Error(
+        'Ambos expedientes tienen una matrícula vinculada distinta. No se pueden consolidar'
+      );
+    }
+
+    const nInteracciones = secundario.interacciones.length;
+    const nEstados = secundario.historialEstados.length;
 
     principal.interacciones = [...principal.interacciones, ...secundario.interacciones].sort(
       (x, y) => x.fecha.localeCompare(y.fecha)
@@ -100,9 +146,23 @@ export class ProspectoRepository {
       ...principal.historialEstados,
       ...secundario.historialEstados
     ].sort((x, y) => x.fecha.localeCompare(y.fecha));
+    if (secundario.estado === 'matriculado' && principal.estado !== 'matriculado') {
+      principal.estado = 'matriculado';
+    }
 
-    storage.set(KEY, all.filter((p) => p.id !== secundarioId));
-    this.#audit('consolidacion', { principalId, secundarioId, usuario: user.name });
+    storage.set(
+      KEY,
+      all.filter((p) => p.id !== secundarioId)
+    );
+    if (estSecundario) estudiantes.linkProspecto(estSecundario.id, principalId);
+
+    // HU-16-02 esc. 2 / HU-19-01: la fusión queda en la bitácora de auditoría encadenada (de Kevin).
+    // CORRECCIÓN: antes se escribía directo en localStorage sin hash y rompía la verificación de integridad (HU-19-03).
+    registrarAuditoria(
+      'Duplicados',
+      'consolidar_prospectos',
+      `Se consolidó el prospecto ${secundario.id} (${secundario.nombre}) en ${principal.id} (${principal.nombre}). Valor anterior: 2 expedientes. Valor nuevo: 1 expediente; se transfirieron ${nInteracciones} interacciones y ${nEstados} registros de estado`
+    );
     return principal;
   }
 
@@ -115,10 +175,5 @@ export class ProspectoRepository {
 
   isDiscarded(idA, idB) {
     return storage.get(KEY_DESCARTADOS, []).includes(pairKey(idA, idB));
-  }
-
-  #audit(accion, detalle) {
-    const log = storage.get(KEY_AUDITORIA, []);
-    storage.set(KEY_AUDITORIA, [...log, { accion, detalle, fecha: new Date().toISOString() }]);
   }
 }

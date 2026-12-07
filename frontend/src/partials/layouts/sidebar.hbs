@@ -12,35 +12,48 @@
                 </li>
 
                 <li class="nav-item" data-roles="asesor,administrativo,direccion,administrador">
-                    <a class="nav-link {{#if (eq activePage 'whatsapp-inbox')}}active{{/if}}" href="/pages/inteligencia/whatsapp-inbox.html">
+                    <a class="nav-link {{#if (eq activePage 'whatsapp-inbox')}}active{{/if}}"
+                        href="/pages/inteligencia/whatsapp-inbox.html">
                         <i class="fab fa-fw fa-whatsapp"></i>Inbox WhatsApp
                         <span class="badge bg-cefi-green ms-auto">Meta</span>
                     </a>
                 </li>
 
                 <!-- Bloque Josué: Captación y Matrícula -->
-                <li class="nav-divider" data-roles="asesor,administrativo,direccion,administrador">Captación y Matrícula</li>
+                <li class="nav-divider" data-roles="asesor,administrativo,direccion,administrador">Captación y Matrícula
+                </li>
 
                 <li class="nav-item" data-roles="asesor,administrativo,administrador">
-                    <a class="nav-link {{#if (eq activePage 'prospectos-lista')}}active{{/if}}" href="/pages/prospectos/lista.html">
+                    <a class="nav-link {{#if (eq activePage 'prospectos-lista')}}active{{/if}}"
+                        href="/pages/prospectos/lista.html">
                         <i class="fas fa-fw fa-address-book"></i>Prospectos (Leads)
                     </a>
                 </li>
 
                 <li class="nav-item" data-roles="asesor,administrativo,administrador">
-                    <a class="nav-link {{#if (eq activePage 'prospectos-expediente')}}active{{/if}}" href="/pages/prospectos/expediente.html">
+                    <a class="nav-link {{#if (eq activePage 'prospectos-expediente')}}active{{/if}}"
+                        href="/pages/prospectos/expediente.html">
                         <i class="fas fa-fw fa-route"></i>Seguimiento y Estados
                     </a>
                 </li>
 
                 <li class="nav-item" data-roles="administrador">
-                    <a class="nav-link {{#if (eq activePage 'prospectos-duplicados')}}active{{/if}}" href="/pages/prospectos/duplicados.html">
+                    <a class="nav-link {{#if (eq activePage 'prospectos-duplicados')}}active{{/if}}"
+                        href="/pages/prospectos/duplicados.html">
                         <i class="fas fa-fw fa-clone"></i>Depuración Duplicados
                     </a>
                 </li>
 
                 <li class="nav-item" data-roles="administrativo,direccion,administrador">
-                    <a class="nav-link {{#if (eq activePage 'matricula-registro')}}active{{/if}}" href="/pages/matricula/registro.html">
+                    <a class="nav-link {{#if (eq activePage 'prospectos-conversion')}}active{{/if}}"
+                        href="/pages/prospectos/conversion.html">
+                        <i class="fas fa-fw fa-chart-line"></i>Conversión de Prospectos
+                    </a>
+                </li>
+
+                <li class="nav-item" data-roles="administrativo,direccion,administrador">
+                    <a class="nav-link {{#if (eq activePage 'matricula-registro')}}active{{/if}}"
+                        href="/pages/matricula/registro.html">
                         <i class="fas fa-fw fa-user-graduate"></i>Matrícula Oficial
                     </a>
                 </li>
@@ -49,86 +62,101 @@
                 <li class="nav-divider" data-roles="administrativo,direccion,administrador">Estudiantes e IMAS</li>
 
                 <li class="nav-item" data-roles="administrativo,direccion,administrador">
-                    <a class="nav-link {{#if (eq activePage 'imas-proformas')}}active{{/if}}" href="/pages/imas/proformas.html">
+                    <a class="nav-link {{#if (eq activePage 'imas-proformas')}}active{{/if}}"
+                        href="/pages/imas/proformas.html">
                         <i class="fas fa-fw fa-file-invoice-dollar"></i>Proformas IMAS
                     </a>
                 </li>
 
                 <li class="nav-item" data-roles="administrativo,direccion,administrador">
-                    <a class="nav-link {{#if (eq activePage 'imas-beneficiarios')}}active{{/if}}" href="/pages/imas/beneficiarios.html">
+                    <a class="nav-link {{#if (eq activePage 'imas-beneficiarios')}}active{{/if}}"
+                        href="/pages/imas/beneficiarios.html">
                         <i class="fas fa-fw fa-hand-holding-heart"></i>Beneficiarios IMAS
                     </a>
                 </li>
 
                 <li class="nav-item" data-roles="administrativo,direccion,administrador">
-                    <a class="nav-link {{#if (eq activePage 'estudiantes-talleres')}}active{{/if}}" href="/pages/estudiantes/talleres.html">
+                    <a class="nav-link {{#if (eq activePage 'estudiantes-talleres')}}active{{/if}}"
+                        href="/pages/estudiantes/talleres.html">
                         <i class="fas fa-fw fa-chalkboard-user"></i>Talleres por Programa
                     </a>
                 </li>
 
                 <li class="nav-item" data-roles="administrativo,administrador">
-                    <a class="nav-link {{#if (eq activePage 'estudiantes-carnes')}}active{{/if}}" href="/pages/estudiantes/carnes.html">
+                    <a class="nav-link {{#if (eq activePage 'estudiantes-carnes')}}active{{/if}}"
+                        href="/pages/estudiantes/carnes.html">
                         <i class="fas fa-fw fa-id-card"></i>Carnés de Estudiante
                     </a>
                 </li>
 
                 <li class="nav-item" data-roles="administrativo,direccion,administrador">
-                    <a class="nav-link {{#if (eq activePage 'estudiantes-permanencia')}}active{{/if}}" href="/pages/estudiantes/permanencia.html">
+                    <a class="nav-link {{#if (eq activePage 'estudiantes-permanencia')}}active{{/if}}"
+                        href="/pages/estudiantes/permanencia.html">
                         <i class="fas fa-fw fa-heart-pulse"></i>Deserciones y Riesgo
                     </a>
                 </li>
 
                 <!-- Bloque Román: Inteligencia y Dirección -->
-                <li class="nav-divider" data-roles="asesor,administrativo,direccion,administrador">Inteligencia y Dirección</li>
+                <li class="nav-divider" data-roles="asesor,administrativo,direccion,administrador">Inteligencia y
+                    Dirección</li>
 
                 <li class="nav-item" data-roles="asesor,administrador">
-                    <a class="nav-link {{#if (eq activePage 'smart-closer')}}active{{/if}}" href="/pages/inteligencia/smart-closer.html">
+                    <a class="nav-link {{#if (eq activePage 'smart-closer')}}active{{/if}}"
+                        href="/pages/inteligencia/smart-closer.html">
                         <i class="fas fa-fw fa-wand-magic-sparkles"></i>Smart Closer
                         <span class="badge bg-cefi-indigo ms-auto">IA</span>
                     </a>
                 </li>
 
                 <li class="nav-item" data-roles="administrador">
-                    <a class="nav-link {{#if (eq activePage 'config-prioridad')}}active{{/if}}" href="/pages/inteligencia/configuracion-prioridad.html">
+                    <a class="nav-link {{#if (eq activePage 'config-prioridad')}}active{{/if}}"
+                        href="/pages/inteligencia/configuracion-prioridad.html">
                         <i class="fas fa-fw fa-sliders"></i>Pesos y Umbrales
                     </a>
                 </li>
 
                 <li class="nav-item" data-roles="administrativo,direccion,administrador">
-                    <a class="nav-link {{#if (eq activePage 'reportes')}}active{{/if}}" href="/pages/reportes/index.html">
+                    <a class="nav-link {{#if (eq activePage 'reportes')}}active{{/if}}"
+                        href="/pages/reportes/index.html">
                         <i class="fas fa-fw fa-chart-column"></i>Reportería Gerencial
                     </a>
                 </li>
 
                 <li class="nav-item" data-roles="asesor,direccion,administrador">
-                    <a class="nav-link {{#if (eq activePage 'mapa')}}active{{/if}}" href="/pages/inteligencia/mapa.html">
+                    <a class="nav-link {{#if (eq activePage 'mapa')}}active{{/if}}"
+                        href="/pages/inteligencia/mapa.html">
                         <i class="fas fa-fw fa-map-location-dot"></i>Analítica Geoespacial
                     </a>
                 </li>
 
                 <!-- Bloque Kevin: Alertas, Seguridad y Auditoría -->
-                <li class="nav-divider" data-roles="asesor,administrativo,direccion,administrador">Control y Seguridad</li>
+                <li class="nav-divider" data-roles="asesor,administrativo,direccion,administrador">Control y Seguridad
+                </li>
 
                 <li class="nav-item" data-roles="asesor,administrativo,administrador">
-                    <a class="nav-link {{#if (eq activePage 'alertas-pendientes')}}active{{/if}}" href="/pages/alertas/pendientes.html">
+                    <a class="nav-link {{#if (eq activePage 'alertas-pendientes')}}active{{/if}}"
+                        href="/pages/alertas/pendientes.html">
                         <i class="fas fa-fw fa-bell"></i>Panel de Alertas
                     </a>
                 </li>
 
                 <li class="nav-item" data-roles="administrador">
-                    <a class="nav-link {{#if (eq activePage 'motor-alertas')}}active{{/if}}" href="/pages/admin/motor-alertas.html">
+                    <a class="nav-link {{#if (eq activePage 'motor-alertas')}}active{{/if}}"
+                        href="/pages/admin/motor-alertas.html">
                         <i class="fas fa-fw fa-gears"></i>Motor de Alertas
                     </a>
                 </li>
 
                 <li class="nav-item" data-roles="administrador">
-                    <a class="nav-link {{#if (eq activePage 'admin-usuarios')}}active{{/if}}" href="/pages/admin/usuarios.html">
+                    <a class="nav-link {{#if (eq activePage 'admin-usuarios')}}active{{/if}}"
+                        href="/pages/admin/usuarios.html">
                         <i class="fas fa-fw fa-users-gear"></i>Usuarios y Roles
                     </a>
                 </li>
 
                 <li class="nav-item" data-roles="direccion,administrador">
-                    <a class="nav-link {{#if (eq activePage 'admin-auditoria')}}active{{/if}}" href="/pages/admin/auditoria.html">
+                    <a class="nav-link {{#if (eq activePage 'admin-auditoria')}}active{{/if}}"
+                        href="/pages/admin/auditoria.html">
                         <i class="fas fa-fw fa-shield-halved"></i>Bitácora de Auditoría
                     </a>
                 </li>
