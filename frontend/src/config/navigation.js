@@ -10,6 +10,14 @@ export const navigation = [
     roles: ['asesor', 'administrativo', 'direccion', 'administrador'],
     owner: 'Román'
   },
+  {
+    id: 'whatsapp-inbox',
+    label: 'Inbox WhatsApp',
+    icon: 'fa-whatsapp',
+    href: '/pages/inteligencia/whatsapp-inbox.html',
+    roles: ['asesor', 'administrativo', 'direccion', 'administrador'],
+    owner: 'Román'
+  },
   { divider: true, label: 'Captación y Matrícula' },
   {
     id: 'prospectos-lista',

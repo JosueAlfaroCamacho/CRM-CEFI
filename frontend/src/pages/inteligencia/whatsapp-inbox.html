@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    {{> layouts/head pageTitle="Inbox WhatsApp (Meta Cloud API)" }}
+  </head>
+  <body>
+    <div class="dashboard-main-wrapper">
+      {{> layouts/header }} {{> layouts/sidebar activePage="whatsapp-inbox" }}
+
+      <div class="dashboard-wrapper">
+        <div
+          class="container-fluid dashboard-content"
+          id="main-content"
+          data-page-roles="asesor,administrativo,direccion,administrador"
+        >
+          <!-- Encabezado limpio + botón de conexión con Meta Cloud API -->
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div>
+              <h1 class="pageheader-title mb-1">Inbox WhatsApp · Meta Cloud API</h1>
+              <p class="small text-muted mb-0">
+                Bandeja centralizada para enviar y recibir mensajes con prospectos desde el CRM
+                (esquema visual).
+              </p>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="wa-status-pill" id="waEstadoConexion">
+                <span class="wa-status-dot"></span>
+                <span id="waEstadoTexto">Desconectado · Vista previa</span>
+              </span>
+              <button type="button" class="btn btn-cefi-green btn-sm" id="waBtnConectarMeta">
+                <i class="fab fa-whatsapp me-1"></i>Conectar con Meta Cloud API
+              </button>
+            </div>
+          </div>
+
+          <!-- Bandeja centralizada en 2 columnas -->
+          <div class="wa-inbox-shell">
+            <div class="row g-0">
+              <!-- Columna izquierda: Lista de conversaciones -->
+              <div class="col-lg-4">
+                <div class="wa-sidebar-pane">
+                  <div class="p-3 border-bottom">
+                    <input
+                      type="search"
+                      id="waBuscarInput"
+                      class="form-control form-control-sm mb-2"
+                      placeholder="Buscar conversación o teléfono..."
+                      aria-label="Buscar conversación o teléfono"
+                    >
+                    <div
+                      class="wa-filter-pills"
+                      id="waFiltrosPills"
+                      role="group"
+                      aria-label="Filtrar conversaciones"
+                    >
+                      <button type="button" class="wa-filter-pill is-active" data-filtro="todos">
+                        Todos
+                      </button>
+                      <button type="button" class="wa-filter-pill" data-filtro="mios">
+                        Asignados a mí <span id="waCountMios" class="ms-1 opacity-75">0</span>
+                      </button>
+                      <button type="button" class="wa-filter-pill" data-filtro="sin_asignar">
+                        Sin asignar <span id="waCountSinAsignar" class="ms-1 opacity-75">0</span>
+                      </button>
+                      <button type="button" class="wa-filter-pill" data-filtro="no_leidos">
+                        Sin leer
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="wa-thread-list" id="waListaChats"></div>
+                </div>
+              </div>
+
+              <!-- Columna derecha: Ventana de chat -->
+              <div class="col-lg-8">
+                <div class="wa-chat-pane">
+                  <!-- Cabecera del chat activo -->
+                  <div class="wa-chat-topbar d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="wa-avatar" id="waChatAvatar">AR</div>
+                      <div>
+                        <div class="fw-bold text-cefi-navy lh-sm" id="waChatNombre">—</div>
+                        <div class="small text-muted" id="waChatMeta">—</div>
+                      </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        class="btn btn-outline-success btn-sm"
+                        id="waBtnAbrirAsignar"
+                      >
+                        <i class="fas fa-user-tag me-1"></i>Asignar chat
+                      </button>
+                      <a
+                        href="/pages/inteligencia/smart-closer.html"
+                        class="btn btn-outline-primary btn-sm"
+                        data-roles="asesor,administrador"
+                      >
+                        <i class="fas fa-wand-magic-sparkles me-1"></i>Smart Closer
+                      </a>
+                      <a
+                        href="/pages/prospectos/expediente.html"
+                        class="btn btn-outline-secondary btn-sm"
+                        data-roles="asesor,administrativo,administrador"
+                      >
+                        <i class="fas fa-folder-open me-1"></i>Expediente
+                      </a>
+                    </div>
+                  </div>
+
+                  <!-- Franja informativa del canal -->
+                  <div class="wa-chat-notice d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span>
+                      <i class="fas fa-circle-info me-1 text-primary"></i>
+                      <strong>Vista previa de interfaz:</strong> aquí se centralizarán los chats de
+                      WhatsApp Cloud API alojada por Meta (DN01 §4.3).
+                    </span>
+                    <span class="badge bg-light text-dark border" id="waAsesorAsignado">—</span>
+                  </div>
+
+                  <!-- Banner destacado para nota interna de transferencia -->
+                  <div
+                    class="wa-handoff-banner d-none align-items-start justify-content-between gap-3"
+                    id="waHandoffBanner"
+                    role="status"
+                  >
+                    <div class="d-flex align-items-start gap-2">
+                      <i class="fas fa-note-sticky text-warning mt-1 fs-5"></i>
+                      <div>
+                        <div class="wa-handoff-title" id="waHandoffAutor">
+                          Nota interna de transferencia
+                        </div>
+                        <div class="wa-handoff-text" id="waHandoffTexto">—</div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm flex-shrink-0"
+                      id="waBtnMarcarNotaLeida"
+                    >
+                      <i class="fas fa-check me-1"></i>Entendido
+                    </button>
+                  </div>
+
+                  <!-- Mensajes de demostración -->
+                  <div class="wa-messages-canvas" id="waMensajesCanvas"></div>
+
+                  <!-- Barra de redacción o toma de chat sin asignar -->
+                  <div class="wa-composer">
+                    <div
+                      class="d-none align-items-center justify-content-between flex-wrap gap-2"
+                      id="waSinAsignarBar"
+                    >
+                      <span class="small text-muted">
+                        <i class="fas fa-user-clock me-1 text-warning"></i>
+                        Conversación sin asignar. Tómela o asígnela a otro compañero para atenderla.
+                      </span>
+                      <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-cefi-green btn-sm" id="waBtnTomarChat">
+                          <i class="fas fa-hand-pointer me-1"></i>Tomar chat
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-outline-secondary btn-sm"
+                          id="waBtnAsignarDesdeBar"
+                        >
+                          Asignar a otro
+                        </button>
+                      </div>
+                    </div>
+
+                    <form id="waComposerForm" class="d-flex align-items-center gap-2">
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary btn-sm"
+                        id="waBtnPlantilla"
+                        aria-label="Plantillas aprobadas por Meta"
+                        title="Plantillas aprobadas por Meta (próximamente)"
+                      >
+                        <i class="fas fa-file-lines"></i>
+                      </button>
+                      <input
+                        type="text"
+                        id="waMensajeInput"
+                        class="form-control form-control-sm"
+                        placeholder="Escriba un mensaje (vista previa — requiere conexión con Meta Cloud API)..."
+                        aria-label="Escribir mensaje de WhatsApp"
+                      >
+                      <button type="submit" class="btn btn-cefi-green btn-sm px-3">
+                        <i class="fas fa-paper-plane me-1"></i>Enviar
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modal: Asignar o transferir conversación a otro asesor -->
+          <div
+            class="modal fade"
+            id="waAsignarModal"
+            tabindex="-1"
+            aria-labelledby="waAsignarModalTitle"
+          >
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content">
+                <form id="waAsignarForm">
+                  <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-cefi-navy" id="waAsignarModalTitle">
+                      <i class="fas fa-user-tag text-success me-2"></i>Asignar conversación
+                    </h5>
+                    <button
+                      type="button"
+                      class="btn-close"
+                      data-bs-dismiss="modal"
+                      aria-label="Cerrar"
+                    ></button>
+                  </div>
+                  <div class="modal-body">
+                    <p class="small text-muted mb-3">
+                      Transfiera el chat de <strong id="waAsignarProspectoNombre">—</strong> a otro
+                      miembro del equipo. El chat aparecerá de inmediato en su bandeja
+                      <strong>Asignados a mí</strong>.
+                    </p>
+
+                    <div class="mb-3">
+                      <label for="waAsignarSelect" class="form-label small fw-semibold mb-1">
+                        Asignar a
+                      </label>
+                      <select id="waAsignarSelect" class="form-select form-select-sm"></select>
+                    </div>
+
+                    <div class="mb-1">
+                      <label for="waAsignarNota" class="form-label small fw-semibold mb-1">
+                        Nota interna de transferencia (opcional)
+                      </label>
+                      <textarea
+                        id="waAsignarNota"
+                        class="form-control form-control-sm"
+                        rows="2"
+                        placeholder="Ej.: Consulta por proforma IMAS, corresponde a Personal administrativo."
+                      ></textarea>
+                      <div class="form-text">
+                        Esta nota es solo interna dentro del CRM; no se envía por WhatsApp al
+                        prospecto.
+                      </div>
+                    </div>
+                  </div>
+                  <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">
+                      Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-cefi-green btn-sm">
+                      <i class="fas fa-check me-1"></i>Confirmar asignación
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modal: Configuración de WhatsApp Cloud API (Meta) -->
+          <div
+            class="modal fade"
+            id="waMetaModal"
+            tabindex="-1"
+            aria-labelledby="waMetaModalTitle"
+          >
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                  <h5 class="modal-title fw-bold text-cefi-navy" id="waMetaModalTitle">
+                    <i class="fab fa-whatsapp text-success me-2"></i>Conectar WhatsApp Cloud API
+                    (Meta)
+                  </h5>
+                  <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Cerrar"
+                  ></button>
+                </div>
+                <div class="modal-body">
+                  <div class="alert alert-light border small mb-3">
+                    <i class="fas fa-plug me-1 text-cefi-indigo"></i>
+                    <strong>Esqueleto de integración:</strong> estos son los parámetros de Meta
+                    Business / Graph API que se enlazarán cuando el backend (Node.js + Express 5)
+                    esté activo.
+                  </div>
+
+                  <div class="mb-2">
+                    <label for="waPhoneNumberId" class="form-label small fw-semibold mb-1">
+                      Phone Number ID (Meta)
+                    </label>
+                    <input
+                      type="text"
+                      id="waPhoneNumberId"
+                      class="form-control form-control-sm"
+                      placeholder="Ej.: 109482716253410"
+                    >
+                  </div>
+
+                  <div class="mb-2">
+                    <label for="waWabaId" class="form-label small fw-semibold mb-1">
+                      WhatsApp Business Account ID (WABA)
+                    </label>
+                    <input
+                      type="text"
+                      id="waWabaId"
+                      class="form-control form-control-sm"
+                      placeholder="Ej.: 208914552901844"
+                    >
+                  </div>
+
+                  <div class="mb-2">
+                    <label for="waAccessToken" class="form-label small fw-semibold mb-1">
+                      Token de acceso (System User)
+                    </label>
+                    <input
+                      type="password"
+                      id="waAccessToken"
+                      class="form-control form-control-sm"
+                      autocomplete="new-password"
+                      placeholder="EAAGm0PX4ZCps..."
+                    >
+                  </div>
+
+                  <div class="mb-2">
+                    <label for="waWebhookUrl" class="form-label small fw-semibold mb-1">
+                      Webhook Callback URL (recepción de mensajes)
+                    </label>
+                    <div class="input-group input-group-sm">
+                      <input
+                        type="text"
+                        id="waWebhookUrl"
+                        class="form-control bg-light"
+                        value="https://api.ceficr.com/api/whatsapp/webhook"
+                        readonly
+                      >
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary"
+                        id="waBtnCopiarWebhook"
+                      >
+                        Copiar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                  <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">
+                    Cerrar
+                  </button>
+                  <button type="button" class="btn btn-cefi-green btn-sm" id="waBtnSimularConexion">
+                    <i class="fas fa-link me-1"></i>Simular conexión (vista previa)
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {{> layouts/footer }}
+      </div>
+    </div>
+
+    {{> layouts/scripts }}
+    <script type="module" src="/js/pages/reportes/whatsapp-inbox.js"></script>
+  </body>
+</html>
