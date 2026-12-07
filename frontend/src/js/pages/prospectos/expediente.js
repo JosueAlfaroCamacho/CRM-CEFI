@@ -57,23 +57,98 @@ export class ExpedienteController {
     this.render();
   }
 
-  // Sin id (o sin acceso): muestra los prospectos visibles para elegir uno
+  // Sin id (o sin acceso): muestra los prospectos visibles en tarjetas ordenadas y filtrables
   #mostrarSelector() {
     $('expedienteVacio').hidden = false;
     $('expedienteVacioMsg').textContent = this.id
       ? 'No se encontró el expediente o no tiene acceso a él. Seleccione otro prospecto:'
-      : 'Seleccione un prospecto para ver su expediente:';
+      : 'Seleccione un prospecto para consultar su seguimiento, interacciones y estados.';
 
-    const items = this.repo.getVisibles();
-    $('expedienteSelector').innerHTML =
-      items
+    const todos = this.repo.getVisibles();
+    const contadorEl = $('expedienteContador');
+    const buscarInput = $('expedienteBuscar');
+    const contenedor = $('expedienteSelector');
+
+    const obtenerIniciales = (nombre = '') => {
+      const partes = nombre.trim().split(/\s+/).filter(Boolean);
+      if (partes.length === 0) {
+        return 'PR';
+      }
+      if (partes.length === 1) {
+        return partes[0].slice(0, 2).toUpperCase();
+      }
+      return `${partes[0][0]}${partes[1][0]}`.toUpperCase();
+    };
+
+    const renderTarjetas = (termino = '') => {
+      const q = termino.trim().toLowerCase();
+      const filtrados = todos.filter((p) => {
+        if (!q) {
+          return true;
+        }
+        const prog = (
+          PROGRAMAS_CEFI.find((x) => x.id === p.programaInteres)?.nombre ||
+          p.programaInteres ||
+          ''
+        ).toLowerCase();
+        return (
+          (p.nombre || '').toLowerCase().includes(q) ||
+          (p.telefono || '').toLowerCase().includes(q) ||
+          prog.includes(q)
+        );
+      });
+
+      if (contadorEl) {
+        contadorEl.textContent = String(filtrados.length);
+      }
+
+      if (!filtrados.length) {
+        contenedor.innerHTML =
+          '<div class="col-12"><div class="text-center text-muted py-4 small">No se encontraron prospectos con ese criterio.</div></div>';
+        return;
+      }
+
+      contenedor.innerHTML = filtrados
         .map((p) => {
-          const st = PROSPECT_STATES[p.estado];
-          return `<li class="list-group-item d-flex justify-content-between align-items-center">
-            <a href="/pages/prospectos/expediente.html?id=${encodeURIComponent(p.id)}">${esc(p.nombre)}</a>
-            <span class="badge ${st.badge}">${st.label}</span></li>`;
+          const st = PROSPECT_STATES[p.estado] || { label: p.estado, badge: 'bg-secondary' };
+          const prog =
+            PROGRAMAS_CEFI.find((x) => x.id === p.programaInteres)?.nombre ||
+            p.programaInteres ||
+            'Sin programa';
+          const numInteracciones = (p.interacciones || []).length;
+          const textoInter =
+            numInteracciones === 1 ? '1 interacción' : `${numInteracciones} interacciones`;
+          return `
+            <div class="col-md-6">
+              <a
+                href="./expediente.html?id=${encodeURIComponent(p.id)}"
+                class="cefi-exp-card"
+              >
+                <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                  <div class="d-flex align-items-center gap-2 min-w-0">
+                    <span class="cefi-exp-avatar" aria-hidden="true">${esc(obtenerIniciales(p.nombre))}</span>
+                    <div class="min-w-0">
+                      <div class="fw-semibold text-dark text-truncate">${esc(p.nombre)}</div>
+                      <div class="small text-muted text-truncate">${esc(prog)}</div>
+                    </div>
+                  </div>
+                  <span class="badge ${st.badge} flex-shrink-0">${st.label}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top small text-muted">
+                  <span><i class="fas fa-phone me-1"></i>${esc(p.telefono || 'Sin teléfono')} · ${esc(p.medioCaptacion || 'Sin medio')}</span>
+                  <span class="text-primary fw-semibold text-nowrap ms-2">${textoInter} <i class="fas fa-arrow-right ms-1"></i></span>
+                </div>
+              </a>
+            </div>
+          `;
         })
-        .join('') || '<li class="list-group-item text-muted">No hay prospectos registrados</li>';
+        .join('');
+    };
+
+    renderTarjetas();
+    if (buscarInput) {
+      buscarInput.addEventListener('input', (e) => renderTarjetas(e.target.value));
+    }
   }
 
   // HU-01-02: fecha, medio y comentario. HU-16-01 esc. 1: llegada desde el registro con coincidencia (?nueva=1)

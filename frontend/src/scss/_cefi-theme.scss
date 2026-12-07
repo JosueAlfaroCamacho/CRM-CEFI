@@ -323,3 +323,40 @@
     color: $white;
   }
 }
+
+// Tarjetas limpias del selector de expedientes
+.cefi-exp-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  background-color: $white;
+  border: 1px solid rgba($cefi-navy, 0.09);
+  border-radius: 0.7rem;
+  padding: 0.9rem 1rem;
+  height: 100%;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: rgba($cefi-blue, 0.35);
+    box-shadow: 0 6px 18px -6px rgba($cefi-navy, 0.14);
+    color: inherit;
+  }
+}
+
+.cefi-exp-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: rgba($cefi-blue, 0.1);
+  color: $cefi-navy;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
