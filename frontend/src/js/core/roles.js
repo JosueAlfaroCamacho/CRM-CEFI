@@ -2,6 +2,7 @@
 // Mientras se conecta el backend Express 5 + JWT, permite cambiar de rol para probar cada vista.
 
 const SESSION_KEY = 'cefi_crm_active_role';
+const AUTH_SESSION_KEY = 'cefi_crm_authenticated';
 
 export const DEMO_USERS = {
   asesor: {
@@ -146,7 +147,39 @@ export function applyRolePermissions() {
   }
 }
 
+export function isAuthenticated() {
+  return sessionStorage.getItem(AUTH_SESSION_KEY) === '1';
+}
+
+export function markAuthSession() {
+  sessionStorage.setItem(AUTH_SESSION_KEY, '1');
+}
+
+export function clearAuthSession() {
+  sessionStorage.removeItem(AUTH_SESSION_KEY);
+}
+
+function isAuthPage() {
+  return /\/pages\/auth\/(login|forgot-password)\.html$/i.test(window.location.pathname);
+}
+
+export function ensureAuthenticated() {
+  if (isAuthPage() || isAuthenticated()) {
+    return true;
+  }
+
+  document.documentElement.style.visibility = 'hidden';
+  const logoutLink = document.getElementById('headerLogoutBtn');
+  const loginUrl = logoutLink ? logoutLink.getAttribute('href') : '/pages/auth/login.html';
+  window.location.replace(loginUrl || '/pages/auth/login.html');
+  return false;
+}
+
 export function initRoleSession() {
+  if (!ensureAuthenticated()) {
+    return;
+  }
+
   applyRolePermissions();
 
   const switcher = document.getElementById('roleSwitcher');
@@ -154,6 +187,13 @@ export function initRoleSession() {
     switcher.addEventListener('change', (e) => {
       setActiveRole(e.target.value);
       applyRolePermissions();
+    });
+  }
+
+  const logoutBtn = document.getElementById('headerLogoutBtn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', () => {
+      clearAuthSession();
     });
   }
 }
