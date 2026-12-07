@@ -1,33 +1,318 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     {{> layouts/head pageTitle="Deserciones y Riesgo" }}
 </head>
+
 <body>
     <div class="dashboard-main-wrapper">
         {{> layouts/header }}
         {{> layouts/sidebar activePage="estudiantes-permanencia" }}
 
         <div class="dashboard-wrapper">
-            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrativo,direccion,administrador">
-                {{> components/module-placeholder
-                    section="Estudiantes e IMAS"
-                    title="Deserciones, Congelamientos y Riesgo Preventivo"
-                    moduleCode="M06 + M15"
-                    owner="Diego Quirós"
-                    branch="feat/deserciones-riesgo"
-                    hus="HU-06-01 a HU-06-05 · HU-15-01 a HU-15-04"
-                    priority="Should / Could (Ola 2)"
-                    rolesText="Personal administrativo (gestión completa), Dirección (indicadores y consulta), Administrador (consulta)"
-                    jsPath="src/js/pages/estudiantes/permanencia.js"
-                    summary="Gestión formal de congelamientos, deserciones y reincorporaciones, separada claramente de la marca preventiva de riesgo de deserción."
-                    scopeDetail="Permite registrar congelamiento o deserción solo como decisión académica formal (nunca automática), gestionar intentos de contacto para recuperación, reincorporar estudiantes y consultar la lista preventiva de estudiantes en riesgo (2+ inasistencias a talleres o congelamiento previo)."
-                }}
+            <div class="container-fluid dashboard-content" id="main-content"
+                data-page-roles="administrativo,direccion,administrador">
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <nav aria-label="Ruta de navegación">
+                            <ol class="breadcrumb small mb-1">
+                                <li class="breadcrumb-item"><a href="/index.html">Panel Principal</a></li>
+                                <li class="breadcrumb-item">Estudiantes e IMAS</li>
+                                <li class="breadcrumb-item active" aria-current="page">Deserciones, Congelamientos y
+                                    Riesgo Preventivo</li>
+                            </ol>
+                        </nav>
+                        <h1 class="pageheader-title">Deserciones, Congelamientos y Riesgo Preventivo</h1>
+                    </div>
+                </div>
+
+                <ul class="nav nav-tabs mb-3" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabCasos" type="button"
+                            role="tab">Congelamientos y deserciones</button>
+                    </li>
+                    <li class="nav-item" role="presentation" data-roles="administrativo">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabRiesgo" type="button"
+                            role="tab">Riesgo preventivo</button>
+                    </li>
+                    <li class="nav-item" role="presentation" data-roles="administrativo,direccion">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabIndicadores" type="button"
+                            role="tab">Indicadores de riesgo</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+
+                    <!-- HU-06: casos -->
+                    <div class="tab-pane fade show active" id="tabCasos" role="tabpanel">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-md-3">
+                                        <label for="fEstado" class="form-label">Estado</label>
+                                        <select class="form-select" id="fEstado"></select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="fPrograma" class="form-label">Programa</label>
+                                        <select class="form-select" id="fPrograma"></select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="fMotivo" class="form-label">Motivo</label>
+                                        <select class="form-select" id="fMotivo"></select>
+                                    </div>
+                                    <div class="col-md-3 text-md-end">
+                                        <button type="button" class="btn btn-primary" id="btnNuevoCaso"
+                                            data-roles="administrativo">
+                                            <i class="fas fa-plus me-1"></i>Registrar caso
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Estudiante</th>
+                                                <th>Programa</th>
+                                                <th>Caso</th>
+                                                <th>Fecha</th>
+                                                <th>Motivo</th>
+                                                <th>Estado actual del estudiante</th>
+                                                <th class="text-end">Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbodyCasos"></tbody>
+                                    </table>
+                                </div>
+                                <p class="text-muted text-center py-4 mb-0 d-none" id="mensajeVacioCasos"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HU-15-01 a 15-03: riesgo preventivo -->
+                    <div class="tab-pane fade" id="tabRiesgo" role="tabpanel" data-roles="administrativo">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label for="rPrograma" class="form-label">Programa</label>
+                                        <select class="form-select" id="rPrograma"></select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="rGrupo" class="form-label">Grupo</label>
+                                        <select class="form-select" id="rGrupo"></select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card mb-3">
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Estudiante</th>
+                                                <th>Programa</th>
+                                                <th>Grupo</th>
+                                                <th>Criterio de riesgo</th>
+                                                <th>Contactado</th>
+                                                <th class="text-end">Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbodyRiesgo"></tbody>
+                                    </table>
+                                </div>
+                                <p class="text-muted text-center py-4 mb-0 d-none" id="mensajeVacioRiesgo"></p>
+                            </div>
+                        </div>
+                        <div class="small text-muted" id="listaInsuficiente"></div>
+                    </div>
+
+                    <!-- HU-15-04: indicadores -->
+                    <div class="tab-pane fade" id="tabIndicadores" role="tabpanel"
+                        data-roles="administrativo,direccion">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-md-4">
+                                        <label for="iPeriodo" class="form-label">Período (mes)</label>
+                                        <input type="month" class="form-control" id="iPeriodo">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-6 col-md-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <div class="text-muted small">En riesgo</div>
+                                        <div class="fs-2 fw-bold" id="kpiRiesgo">0</div>
+                                        <div class="small text-muted" id="kpiPorcentaje"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <div class="text-muted small">Contactados</div>
+                                        <div class="fs-2 fw-bold text-success" id="kpiContactados">0</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <div class="text-muted small">Sin contactar</div>
+                                        <div class="fs-2 fw-bold text-danger" id="kpiSinContactar">0</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <div class="text-muted small">Salieron del riesgo</div>
+                                        <div class="fs-2 fw-bold text-primary" id="kpiSalieron">0</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="small text-muted mt-3 mb-0" id="kpiNota"></p>
+                    </div>
+                </div>
+
+                <!-- Modal registrar caso (HU-06-01) -->
+                <div class="modal fade" id="modalCaso" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <form id="formCaso" novalidate>
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Registrar caso académico</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Cerrar"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="alert alert-danger small d-none" id="errorCaso" role="alert"></div>
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <label for="cEstudiante" class="form-label">Estudiante *</label>
+                                            <select class="form-select" id="cEstudiante"></select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="cTipo" class="form-label">Caso *</label>
+                                            <select class="form-select" id="cTipo">
+                                                <option value="congelado">Congelamiento</option>
+                                                <option value="desertado">Deserción</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="cFecha" class="form-label">Fecha *</label>
+                                            <input type="date" class="form-control" id="cFecha">
+                                        </div>
+                                        <div class="col-12">
+                                            <label for="cMotivo" class="form-label">Motivo *</label>
+                                            <select class="form-select" id="cMotivo"></select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Cerrar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar caso</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal historial (HU-06-03) -->
+                <div class="modal fade" id="modalHistorial" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="historialTitulo">Historial</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Cerrar"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="table-responsive">
+                                    <table class="table table-sm align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Fecha</th>
+                                                <th>Estado</th>
+                                                <th>Motivo</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbodyHistorial"></tbody>
+                                    </table>
+                                </div>
+                                <p class="text-muted text-center py-3 mb-0 d-none" id="mensajeHistorialVacio"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal contactos (HU-06-04 y HU-15-03) -->
+                <div class="modal fade" id="modalContacto" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="contactoTitulo">Contactos</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Cerrar"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="formContacto" novalidate class="row g-3 mb-3">
+                                    <input type="hidden" id="contactoContexto">
+                                    <input type="hidden" id="contactoRef">
+                                    <div class="col-12">
+                                        <div class="alert alert-danger small d-none mb-0" id="errorContacto"
+                                            role="alert"></div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="kFecha" class="form-label">Fecha *</label>
+                                        <input type="date" class="form-control" id="kFecha">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="kMedio" class="form-label">Medio *</label>
+                                        <select class="form-select" id="kMedio"></select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="kComentario" class="form-label">Comentario *</label>
+                                        <input type="text" class="form-control" id="kComentario">
+                                    </div>
+                                    <div class="col-12 text-end"><button type="submit" class="btn btn-primary">Registrar
+                                            contacto</button></div>
+                                </form>
+                                <div class="table-responsive">
+                                    <table class="table table-sm align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Fecha</th>
+                                                <th>Medio</th>
+                                                <th>Comentario</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbodyContactos"></tbody>
+                                    </table>
+                                </div>
+                                <p class="text-muted text-center py-3 mb-0 d-none" id="mensajeSinContactos">No hay
+                                    intentos de contacto registrados</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
             {{> layouts/footer }}
         </div>
     </div>
 
     {{> layouts/scripts }}
+        <script type="module" src="/js/pages/estudiantes/permanencia.js"></script>
 </body>
+
 </html>
