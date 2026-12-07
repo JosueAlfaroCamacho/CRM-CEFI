@@ -1,33 +1,368 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
+  <head>
     {{> layouts/head pageTitle="Reportería Gerencial" }}
-</head>
-<body>
+  </head>
+  <body>
     <div class="dashboard-main-wrapper">
-        {{> layouts/header }}
-        {{> layouts/sidebar activePage="reportes" }}
+      {{> layouts/header }} {{> layouts/sidebar activePage="reportes" }}
 
-        <div class="dashboard-wrapper">
-            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrativo,direccion,administrador">
-                {{> components/module-placeholder
-                    section="Inteligencia y Dirección"
-                    title="Reportería y Panel Administrativo"
-                    moduleCode="M10"
-                    owner="Román Elizondo"
-                    branch="feat/reporteria-panel"
-                    hus="HU-10-01 a HU-10-06"
-                    priority="Should (Ola 1–2)"
-                    rolesText="Personal administrativo y Dirección (consultar y exportar), Administrador (consultar)"
-                    jsPath="src/js/pages/reportes/reportes.js"
-                    summary="Reportes consolidados de prospectos vs. matrículas, conversión de proformas IMAS, permanencia/deserción, asistencia a talleres y exportación auditada."
-                    scopeDetail="Mantiene coherencia exacta con las fórmulas de HU-02-03, HU-03-04 y HU-06, garantiza generación en menos de 1 minuto (RQNF-004), incluye exportación con filtros/período y registra cada exportación en la bitácora de auditoría (HU-10-06). Usa /assets/brand/logo-cefi-parauniversitario.png en encabezados."
-                }}
+      <div class="dashboard-wrapper">
+        <div
+          class="container-fluid dashboard-content"
+          id="main-content"
+          data-page-roles="administrativo,direccion,administrador"
+        >
+          <!-- Encabezado exclusivo para impresión / PDF institucional -->
+          <div class="rep-print-header">
+            <div class="d-flex align-items-center gap-3">
+              <img
+                src="/assets/brand/logo-cefi-parauniversitario.png"
+                alt="CEFI Parauniversitario"
+                class="rep-brand-logo"
+              >
+              <div>
+                <div class="fw-bold text-cefi-navy fs-5">
+                  CEFI Parauniversitario — Reporte Gerencial
+                </div>
+                <div class="small text-muted" id="repPrintMeta">—</div>
+              </div>
             </div>
-            {{> layouts/footer }}
+            <div class="small text-muted text-end" id="repPrintFecha">—</div>
+          </div>
+
+          <!-- Cabecera limpia de pantalla -->
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 rep-no-print">
+            <div class="d-flex align-items-center gap-3">
+              <img
+                src="/assets/brand/logo-cefi-parauniversitario.png"
+                alt="CEFI Parauniversitario"
+                class="rep-brand-logo"
+              >
+              <div>
+                <h1 class="pageheader-title mb-0">Reportería y Panel Administrativo</h1>
+                <p class="small text-muted mb-0">
+                  Indicadores consolidados de captación, IMAS, permanencia y talleres (M10).
+                </p>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <div class="dropdown" data-roles="administrativo,direccion">
+                <button
+                  type="button"
+                  class="btn btn-cefi-green btn-sm dropdown-toggle"
+                  id="repBtnExportarMenu"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  <i class="fas fa-file-export me-1"></i>Exportar reporte
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="repBtnExportarMenu">
+                  <li>
+                    <button type="button" class="dropdown-item small" id="repBtnExportarCsv">
+                      <i class="fas fa-file-csv me-2 text-success"></i>Descargar CSV (Excel)
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="dropdown-item small" id="repBtnImprimir">
+                      <i class="fas fa-print me-2 text-primary"></i>Imprimir / Guardar PDF
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              <span
+                class="badge bg-light text-muted border small py-2 px-3 d-none"
+                id="repSoloConsultaBadge"
+              >
+                <i class="fas fa-eye me-1"></i>Solo consulta (Administrador)
+              </span>
+            </div>
+          </div>
+
+          <!-- Barra de filtros globales (coherente para KPIs y los 4 reportes) -->
+          <div class="rep-filter-bar d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 rep-no-print">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <div class="d-flex align-items-center gap-2">
+                <label for="repFiltroPeriodo" class="small fw-semibold text-muted mb-0">
+                  Período
+                </label>
+                <select id="repFiltroPeriodo" class="form-select form-select-sm" style="width: auto"></select>
+              </div>
+
+              <div class="d-flex align-items-center gap-2">
+                <label for="repFiltroPrograma" class="small fw-semibold text-muted mb-0">
+                  Programa
+                </label>
+                <select id="repFiltroPrograma" class="form-select form-select-sm" style="width: auto"></select>
+              </div>
+            </div>
+
+            <div class="small text-muted" id="repResumenAlcance">—</div>
+          </div>
+
+          <!-- 4 Indicadores Clave coherentes con los reportes (HU-10-05) -->
+          <div class="row g-3 mb-4">
+            <div class="col-xl-3 col-md-6">
+              <div class="rep-kpi is-blue">
+                <div class="rep-kpi-label">Conversión a matrícula</div>
+                <div class="rep-kpi-val" id="kpiConversion">—</div>
+                <div class="rep-kpi-sub" id="kpiConversionSub">—</div>
+              </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+              <div class="rep-kpi is-indigo">
+                <div class="rep-kpi-label">Proformas IMAS convertidas</div>
+                <div class="rep-kpi-val" id="kpiImas">—</div>
+                <div class="rep-kpi-sub" id="kpiImasSub">—</div>
+              </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+              <div class="rep-kpi is-green">
+                <div class="rep-kpi-label">Estudiantes activos</div>
+                <div class="rep-kpi-val" id="kpiActivos">—</div>
+                <div class="rep-kpi-sub" id="kpiActivosSub">—</div>
+              </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+              <div class="rep-kpi is-navy">
+                <div class="rep-kpi-label">Asistencia a talleres</div>
+                <div class="rep-kpi-val" id="kpiTalleres">—</div>
+                <div class="rep-kpi-sub" id="kpiTalleresSub">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contenedor único con 4 pestañas limpias -->
+          <div class="card rep-card">
+            <div class="p-3 p-md-4 border-bottom rep-no-print">
+              <ul class="nav nav-pills rep-nav-pills" id="repTabs" role="tablist">
+                <li class="nav-item" role="none">
+                  <button
+                    class="nav-link active"
+                    id="tabCaptacionBtn"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tabCaptacion"
+                    data-reporte-tab="captacion"
+                    type="button"
+                    role="tab"
+                  >
+                    <i class="fas fa-user-graduate me-1"></i>Captación y Matrícula
+                  </button>
+                </li>
+                <li class="nav-item" role="none">
+                  <button
+                    class="nav-link"
+                    id="tabImasBtn"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tabImas"
+                    data-reporte-tab="imas"
+                    type="button"
+                    role="tab"
+                  >
+                    <i class="fas fa-file-invoice-dollar me-1"></i>Proformas IMAS
+                  </button>
+                </li>
+                <li class="nav-item" role="none">
+                  <button
+                    class="nav-link"
+                    id="tabPermanenciaBtn"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tabPermanencia"
+                    data-reporte-tab="permanencia"
+                    type="button"
+                    role="tab"
+                  >
+                    <i class="fas fa-heart-pulse me-1"></i>Permanencia y Deserción
+                  </button>
+                </li>
+                <li class="nav-item" role="none">
+                  <button
+                    class="nav-link"
+                    id="tabTalleresBtn"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tabTalleres"
+                    data-reporte-tab="talleres"
+                    type="button"
+                    role="tab"
+                  >
+                    <i class="fas fa-chalkboard-user me-1"></i>Asistencia a Talleres
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div class="p-3 p-md-4">
+              <div class="tab-content">
+                <!-- TAB 1: Captación y Matrícula (HU-10-01) -->
+                <div
+                  class="tab-pane fade show active"
+                  id="tabCaptacion"
+                  role="tabpanel"
+                  aria-labelledby="tabCaptacionBtn"
+                >
+                  <div class="rep-empty d-none" id="repCaptacionVacio">
+                    No hay registros para los filtros seleccionados.
+                  </div>
+
+                  <div id="repCaptacionContenido">
+                    <div class="rep-chart-box mb-4">
+                      <canvas id="chartCaptacion"></canvas>
+                    </div>
+
+                    <div class="table-responsive mb-3">
+                      <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                          <tr>
+                            <th>Programa</th>
+                            <th class="text-end">Prospectos</th>
+                            <th class="text-end">Matrículas (prospecto)</th>
+                            <th class="text-end">Matrículas directas</th>
+                            <th class="text-end">Total matrículas</th>
+                            <th class="text-end">Conversión</th>
+                          </tr>
+                        </thead>
+                        <tbody id="tbodyCaptacion"></tbody>
+                      </table>
+                    </div>
+
+                    <div class="rep-note">
+                      Las matrículas directas (sin captación previa) se suman al total de
+                      matrículas realizadas, pero no se contabilizan como conversión de prospectos
+                      (HU-10-01).
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TAB 2: Proformas IMAS (HU-10-02) -->
+                <div
+                  class="tab-pane fade"
+                  id="tabImas"
+                  role="tabpanel"
+                  aria-labelledby="tabImasBtn"
+                >
+                  <div class="rep-empty d-none" id="repImasVacio">
+                    No hay registros de proformas IMAS para los filtros seleccionados.
+                  </div>
+
+                  <div id="repImasContenido">
+                    <div class="rep-chart-box mb-4">
+                      <canvas id="chartImas"></canvas>
+                    </div>
+
+                    <div class="table-responsive mb-3">
+                      <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                          <tr>
+                            <th>Programa</th>
+                            <th class="text-end">Entregadas</th>
+                            <th class="text-end">Aprobadas</th>
+                            <th class="text-end">Convertidas a matrícula</th>
+                            <th class="text-end">Conversión IMAS</th>
+                          </tr>
+                        </thead>
+                        <tbody id="tbodyImas"></tbody>
+                      </table>
+                    </div>
+
+                    <div class="rep-note">
+                      Cada proforma se cuenta una sola vez según su estado actual y su vínculo
+                      vigente con matrícula oficial (HU-03-03 / HU-10-02).
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TAB 3: Permanencia y Deserción (HU-10-03) -->
+                <div
+                  class="tab-pane fade"
+                  id="tabPermanencia"
+                  role="tabpanel"
+                  aria-labelledby="tabPermanenciaBtn"
+                >
+                  <div class="rep-empty d-none" id="repPermanenciaVacio">
+                    No hay registros estudiantiles para los filtros seleccionados.
+                  </div>
+
+                  <div id="repPermanenciaContenido">
+                    <div class="rep-chart-box mb-4">
+                      <canvas id="chartPermanencia"></canvas>
+                    </div>
+
+                    <div class="table-responsive mb-3">
+                      <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                          <tr>
+                            <th>Programa</th>
+                            <th class="text-end">Activos</th>
+                            <th class="text-end">Congelados</th>
+                            <th class="text-end">Desertados</th>
+                            <th class="text-end">Reincorporados</th>
+                            <th class="text-end">Tasa deserción</th>
+                            <th class="text-end">Tasa reincorporación</th>
+                          </tr>
+                        </thead>
+                        <tbody id="tbodyPermanencia"></tbody>
+                      </table>
+                    </div>
+
+                    <div class="rep-note" id="repNotaRiesgo">
+                      Los estudiantes marcados en riesgo preventivo (HU-15) no se cuentan como
+                      deserciones ni como congelamientos.
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TAB 4: Asistencia a Talleres (HU-10-04) -->
+                <div
+                  class="tab-pane fade"
+                  id="tabTalleres"
+                  role="tabpanel"
+                  aria-labelledby="tabTalleresBtn"
+                >
+                  <div class="rep-empty d-none" id="repTalleresVacio">
+                    No hay talleres para los filtros seleccionados.
+                  </div>
+
+                  <div id="repTalleresContenido">
+                    <div class="rep-chart-box mb-4">
+                      <canvas id="chartTalleres"></canvas>
+                    </div>
+
+                    <div class="table-responsive mb-3">
+                      <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                          <tr>
+                            <th>Taller</th>
+                            <th>Programa</th>
+                            <th>Grupo</th>
+                            <th>Fecha</th>
+                            <th class="text-end">Asistencia</th>
+                            <th class="text-end">Porcentaje</th>
+                          </tr>
+                        </thead>
+                        <tbody id="tbodyTalleres"></tbody>
+                      </table>
+                    </div>
+
+                    <div class="rep-note">
+                      Se excluyen talleres cancelados. Los talleres sin asistencia registrada se
+                      muestran aparte sin interpretarlos como ausencias (HU-10-04).
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
+        {{> layouts/footer }}
+      </div>
     </div>
 
     {{> layouts/scripts }}
-</body>
+    <script type="module" src="/js/pages/reportes/reportes.js"></script>
+  </body>
 </html>
