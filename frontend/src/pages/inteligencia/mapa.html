@@ -1,33 +1,378 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
+  <head>
     {{> layouts/head pageTitle="Analítica Geoespacial" }}
-</head>
-<body>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin
+    >
+  </head>
+  <body>
     <div class="dashboard-main-wrapper">
-        {{> layouts/header }}
-        {{> layouts/sidebar activePage="mapa" }}
+      {{> layouts/header }} {{> layouts/sidebar activePage="mapa" }}
 
-        <div class="dashboard-wrapper">
-            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="asesor,direccion,administrador">
-                {{> components/module-placeholder
-                    section="Inteligencia y Dirección"
-                    title="Analítica Geoespacial de Prospectos y Matrículas"
-                    moduleCode="M20"
-                    owner="Román Elizondo"
-                    branch="feat/analitica-geoespacial"
-                    hus="HU-20-01 a HU-20-05"
-                    priority="Could (Ola 2)"
-                    rolesText="Asesor (registro/edición ubicación), Dirección (mapas, capas y ranking), Administrador (consulta)"
-                    jsPath="src/js/pages/reportes/mapa.js"
-                    summary="Mapa de calor de prospectos y matrículas por zona geográfica, consultas por radio en kilómetros y ranking de conversión territorial."
-                    scopeDetail="Diferencia ubicación Exacta vs. Aproximada (centroide de distrito) y contabiliza aparte 'Sin ubicación'. Hereda la ubicación al matricular sin duplicar puntos y usa las mismas fórmulas de conversión de HU-02-03 y fechas de HU-10-01."
-                }}
+      <div class="dashboard-wrapper">
+        <div
+          class="container-fluid dashboard-content"
+          id="main-content"
+          data-page-roles="asesor,direccion,administrador"
+        >
+          <!-- Cabecera compacta + métricas territoriales en línea -->
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div>
+              <h1 class="pageheader-title mb-1">Analítica Geoespacial · Costa Rica</h1>
+              <div class="geo-inline-metrics">
+                <span><strong id="geoKpiVisibles">0</strong> en mapa</span>
+                <span class="geo-sep" aria-hidden="true">·</span>
+                <span>
+                  <strong id="geoKpiExactas">0</strong> exactas /
+                  <strong id="geoKpiAprox">0</strong> aproximadas
+                </span>
+                <span class="geo-sep" aria-hidden="true">·</span>
+                <span class="text-warning-emphasis">
+                  <strong id="geoKpiSinUbicacion">0</strong> sin ubicación (excluidos)
+                </span>
+              </div>
             </div>
-            {{> layouts/footer }}
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <button
+                type="button"
+                class="btn btn-outline-primary btn-sm"
+                id="geoBtnModoRadio"
+              >
+                <i class="fas fa-circle-dot me-1"></i>Consulta por radio (km)
+              </button>
+              <button
+                type="button"
+                class="btn btn-cefi-green btn-sm"
+                id="geoBtnAbrirUbicacion"
+                data-roles="asesor"
+              >
+                <i class="fas fa-location-crosshairs me-1"></i>Gestionar ubicación
+              </button>
+              <div class="dropdown">
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary btn-sm"
+                  id="geoMenuBtn"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                  aria-label="Opciones del mapa"
+                >
+                  <i class="fas fa-ellipsis"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="geoMenuBtn">
+                  <li>
+                    <button type="button" class="dropdown-item small" id="geoBtnCentrarCR">
+                      <i class="fas fa-expand me-2 text-muted"></i>Centrar en Costa Rica
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="dropdown-item small" id="geoBtnFocoGuapiles">
+                      <i class="fas fa-location-dot me-2 text-success"></i>Ir a Guápiles / Pococí
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="dropdown-item small" id="geoBtnFocoPuriscal">
+                      <i class="fas fa-location-dot me-2 text-primary"></i>Ir a Puriscal / GAM
+                    </button>
+                  </li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li>
+                    <button type="button" class="dropdown-item small text-muted" id="geoBtnReset">
+                      <i class="fas fa-rotate-left me-2"></i>Restablecer datos demo
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barra de capas y filtros globales (HU-20-02 y HU-20-03) -->
+          <div class="geo-toolbar d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <div class="geo-layer-pills" id="geoCapasPills" role="group" aria-label="Capa del mapa">
+                <button type="button" class="geo-layer-btn is-active" data-capa="prospectos">
+                  Prospectos
+                </button>
+                <button type="button" class="geo-layer-btn" data-capa="matriculas">
+                  Matrículas
+                </button>
+              </div>
+
+              <div class="form-check form-switch small mb-0">
+                <input class="form-check-input" type="checkbox" id="geoTogglePuntos" checked>
+                <label class="form-check-label text-muted" for="geoTogglePuntos">
+                  Mostrar puntos
+                </label>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <select
+                id="geoFiltroPrograma"
+                class="form-select form-select-sm"
+                style="width: auto"
+                aria-label="Filtrar por programa"
+              ></select>
+              <select
+                id="geoFiltroPeriodo"
+                class="form-select form-select-sm"
+                style="width: auto"
+                aria-label="Filtrar por período"
+              ></select>
+              <select
+                id="geoFiltroPrecision"
+                class="form-select form-select-sm"
+                style="width: auto"
+                aria-label="Filtrar por precisión geográfica"
+              >
+                <option value="">Precisión: Todas</option>
+                <option value="exacta">Solo Exacta</option>
+                <option value="aproximada">Solo Aproximada</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Espacio de trabajo: Mapa de Calor de Costa Rica + Panel Lateral -->
+          <div class="row g-3 align-items-start">
+            <!-- Columna principal: Mapa de Calor -->
+            <div class="col-lg-8">
+              <div class="geo-card">
+                <!-- Barra de consulta por radio (visible al activar el modo) -->
+                <div
+                  class="geo-radius-bar d-none flex-wrap justify-content-between align-items-center gap-2"
+                  id="geoRadioBar"
+                >
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <i class="fas fa-compass-drafting text-cefi-indigo"></i>
+                    <span id="geoRadioResumen">
+                      Haga clic en cualquier punto de Costa Rica para medir cercanía.
+                    </span>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <label for="geoRadioRange" class="small fw-semibold mb-0">
+                      Radio: <span id="geoRadioKmLabel">20</span> km
+                    </label>
+                    <input
+                      type="range"
+                      id="geoRadioRange"
+                      class="form-range"
+                      style="width: 120px"
+                      min="5"
+                      max="80"
+                      step="5"
+                      value="20"
+                    >
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm py-0 px-2"
+                      id="geoBtnCerrarRadio"
+                    >
+                      Quitar
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Contenedor Leaflet + Capa de Calor -->
+                <div class="geo-map-wrap">
+                  <div id="geoMapaCR" class="geo-leaflet-canvas"></div>
+
+                  <div class="geo-empty-overlay d-none" id="geoSinDatosOverlay" role="status">
+                    <i class="fas fa-circle-info me-1 text-primary"></i>
+                    No existen registros geolocalizados para los filtros seleccionados.
+                  </div>
+
+                  <div class="geo-legend">
+                    <div class="fw-bold text-cefi-navy">Mapa de calor · Densidad</div>
+                    <div class="geo-heat-gradient"></div>
+                    <div class="d-flex justify-content-between text-muted" style="font-size: 0.65rem">
+                      <span>Baja</span>
+                      <span>Media</span>
+                      <span>Alta</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 mt-2 pt-1 border-top">
+                      <span class="d-inline-flex align-items-center gap-1">
+                        <span class="geo-dot-exacta"></span>Exacta
+                      </span>
+                      <span class="d-inline-flex align-items-center gap-1">
+                        <span class="geo-dot-aprox"></span>Aproximada
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Columna derecha: Ranking de Zonas + Sin ubicación -->
+            <div class="col-lg-4">
+              <div class="geo-card">
+                <div class="p-3 border-bottom">
+                  <ul class="nav nav-pills geo-side-pills" id="geoSideTabs" role="tablist">
+                    <li class="nav-item" role="none">
+                      <button
+                        class="nav-link active"
+                        id="tabRankingBtn"
+                        data-bs-toggle="tab"
+                        data-bs-target="#tabRanking"
+                        type="button"
+                        role="tab"
+                      >
+                        Ranking por zona
+                      </button>
+                    </li>
+                    <li class="nav-item" role="none">
+                      <button
+                        class="nav-link"
+                        id="tabSinUbicacionBtn"
+                        data-bs-toggle="tab"
+                        data-bs-target="#tabSinUbicacion"
+                        type="button"
+                        role="tab"
+                      >
+                        Sin ubicación (<span id="geoTabSinCount">0</span>)
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+
+                <div class="tab-content">
+                  <!-- Tab 1: Ranking de conversión por zona (HU-20-04) -->
+                  <div
+                    class="tab-pane fade show active"
+                    id="tabRanking"
+                    role="tabpanel"
+                    aria-labelledby="tabRankingBtn"
+                  >
+                    <div class="geo-side-list" id="geoRankingLista"></div>
+                  </div>
+
+                  <!-- Tab 2: Registros sin ubicación y resultados de radio -->
+                  <div
+                    class="tab-pane fade"
+                    id="tabSinUbicacion"
+                    role="tabpanel"
+                    aria-labelledby="tabSinUbicacionBtn"
+                  >
+                    <div class="geo-side-list" id="geoSinUbicacionLista"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modal: Registrar / Editar / Retirar ubicación (HU-20-01 y HU-20-05) -->
+          <div
+            class="modal fade"
+            id="geoUbicacionModal"
+            tabindex="-1"
+            aria-labelledby="geoUbicacionModalTitle"
+          >
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content">
+                <form id="geoUbicacionForm" novalidate>
+                  <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-cefi-navy" id="geoUbicacionModalTitle">
+                      <i class="fas fa-location-crosshairs text-success me-2"></i>Gestionar
+                      ubicación
+                    </h5>
+                    <button
+                      type="button"
+                      class="btn-close"
+                      data-bs-dismiss="modal"
+                      aria-label="Cerrar"
+                    ></button>
+                  </div>
+                  <div class="modal-body">
+                    <div class="alert alert-danger small d-none" id="geoFormError" role="alert"></div>
+
+                    <div class="mb-3">
+                      <label for="geoRegistroSelect" class="form-label small fw-semibold mb-1">
+                        Prospecto / Estudiante
+                      </label>
+                      <select id="geoRegistroSelect" class="form-select form-select-sm"></select>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="geoModoSelect" class="form-label small fw-semibold mb-1">
+                        Nivel de precisión geográfica
+                      </label>
+                      <select id="geoModoSelect" class="form-select form-select-sm">
+                        <option value="exacta">Exacta (coordenadas validadas en Costa Rica)</option>
+                        <option value="aproximada">Aproximada (centroide de distrito oficial)</option>
+                        <option value="sin_ubicacion">Retirar ubicación (Sin ubicación)</option>
+                      </select>
+                    </div>
+
+                    <!-- Campos modo Exacta -->
+                    <div id="geoWrapExacta" class="row g-2 mb-2">
+                      <div class="col-6">
+                        <label for="geoLatInput" class="form-label small fw-semibold mb-1">
+                          Latitud
+                        </label>
+                        <input
+                          type="number"
+                          step="0.00001"
+                          id="geoLatInput"
+                          class="form-control form-control-sm"
+                          placeholder="10.21680"
+                        >
+                      </div>
+                      <div class="col-6">
+                        <label for="geoLngInput" class="form-label small fw-semibold mb-1">
+                          Longitud
+                        </label>
+                        <input
+                          type="number"
+                          step="0.00001"
+                          id="geoLngInput"
+                          class="form-control form-control-sm"
+                          placeholder="-83.78480"
+                        >
+                      </div>
+                      <div class="col-12">
+                        <small class="text-muted">
+                          Se valida automáticamente contra el territorio de Costa Rica (coordenadas
+                          fuera del país son rechazadas).
+                        </small>
+                      </div>
+                    </div>
+
+                    <!-- Campos modo Aproximada -->
+                    <div id="geoWrapAproximada" class="mb-2 d-none">
+                      <label for="geoDistritoSelect" class="form-label small fw-semibold mb-1">
+                        Distrito oficial de Costa Rica
+                      </label>
+                      <select id="geoDistritoSelect" class="form-select form-select-sm"></select>
+                      <small class="text-muted">
+                        Asigna automáticamente las coordenadas del centroide del distrito.
+                      </small>
+                    </div>
+                  </div>
+                  <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">
+                      Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-cefi-green btn-sm">
+                      <i class="fas fa-save me-1"></i>Guardar ubicación
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
         </div>
+        {{> layouts/footer }}
+      </div>
     </div>
 
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      crossorigin
+    ></script>
     {{> layouts/scripts }}
-</body>
+    <script type="module" src="/js/pages/reportes/mapa.js"></script>
+  </body>
 </html>

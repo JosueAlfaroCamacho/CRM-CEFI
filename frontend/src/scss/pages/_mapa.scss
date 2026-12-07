@@ -1,0 +1,219 @@
+// Estilos de Analítica Geoespacial — Mapa de Calor de Costa Rica (M20: HU-20-01 a HU-20-05)
+// Responsable: Román Elizondo · Rama: feat/analitica-geoespacial
+
+.geo-inline-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: $gray-600;
+
+  strong {
+    color: $cefi-ink;
+  }
+
+  .geo-sep {
+    color: $gray-300;
+  }
+}
+
+.geo-card {
+  border-radius: 0.8rem;
+  border: 1px solid rgba($cefi-navy, 0.09);
+  box-shadow: 0 2px 14px rgba($cefi-navy, 0.05);
+  background-color: $white;
+  overflow: hidden;
+}
+
+.geo-toolbar {
+  background-color: $white;
+  border: 1px solid rgba($cefi-navy, 0.08);
+  border-radius: 0.75rem;
+  padding: 0.7rem 0.95rem;
+}
+
+.geo-layer-pills {
+  display: inline-flex;
+  background-color: $gray-100;
+  border-radius: 0.55rem;
+  padding: 0.2rem;
+  gap: 0.15rem;
+
+  .geo-layer-btn {
+    border: 0;
+    background: transparent;
+    color: $gray-600;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.34rem 0.78rem;
+    border-radius: 0.42rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &.is-active {
+      background-color: $white;
+      color: $cefi-navy;
+      box-shadow: 0 1px 5px rgba($cefi-navy, 0.1);
+    }
+  }
+}
+
+.geo-map-wrap {
+  position: relative;
+  width: 100%;
+  height: 550px;
+  background-color: #e8eef4;
+}
+
+.geo-leaflet-canvas {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+
+  .leaflet-tile-pane {
+    filter: saturate(0.72) brightness(1.03);
+  }
+}
+
+// Leyenda flotante del mapa de calor
+.geo-legend {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  z-index: 500;
+  background-color: rgba($white, 0.94);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba($cefi-navy, 0.12);
+  border-radius: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.72rem;
+  color: $cefi-ink;
+  box-shadow: 0 4px 12px rgba($cefi-navy, 0.1);
+
+  .geo-heat-gradient {
+    width: 140px;
+    height: 9px;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      #2563eb 0%,
+      #009d4f 35%,
+      #ffe800 68%,
+      #f97316 85%,
+      #dc2626 100%
+    );
+    margin: 0.25rem 0;
+  }
+}
+
+.geo-dot-exacta {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: $cefi-navy;
+  border: 2px solid $white;
+  box-shadow: 0 0 0 1px $cefi-navy;
+}
+
+.geo-dot-aprox {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px dashed $cefi-indigo;
+  background-color: rgba($cefi-indigo, 0.15);
+}
+
+// Aviso flotante cuando 0 puntos coinciden con los filtros
+.geo-empty-overlay {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  background-color: rgba($white, 0.96);
+  border: 1px solid $gray-200;
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-size: 0.8rem;
+  color: $gray-700;
+  box-shadow: 0 4px 14px rgba($cefi-navy, 0.1);
+}
+
+// Barra activa de consulta por radio (HU-20-04)
+.geo-radius-bar {
+  background-color: rgba($cefi-indigo, 0.05);
+  border-bottom: 1px solid rgba($cefi-indigo, 0.16);
+  padding: 0.65rem 1rem;
+  font-size: 0.82rem;
+}
+
+// Ranking de zonas (panel derecho)
+.geo-side-list {
+  max-height: 495px;
+  overflow-y: auto;
+}
+
+.geo-zone-item {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid $gray-100;
+  background-color: $white;
+  padding: 0.78rem 1rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &:hover {
+    background-color: $gray-50;
+  }
+
+  .geo-conv-bar {
+    height: 6px;
+    border-radius: 999px;
+    background-color: $gray-200;
+    overflow: hidden;
+
+    .geo-conv-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, $cefi-green 0%, $cefi-lime 100%);
+    }
+  }
+}
+
+.geo-side-pills {
+  background-color: $gray-100;
+  padding: 0.22rem;
+  border-radius: 0.55rem;
+  display: flex;
+  gap: 0.2rem;
+
+  .nav-link {
+    flex: 1;
+    text-align: center;
+    color: $gray-600;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-radius: 0.42rem;
+    padding: 0.36rem 0.6rem;
+
+    &.active {
+      background-color: $white;
+      color: $cefi-navy;
+      box-shadow: 0 1px 4px rgba($cefi-navy, 0.09);
+    }
+  }
+}
+
+@media (max-width: 991.98px) {
+  .geo-map-wrap {
+    height: 420px;
+  }
+}
