@@ -37,7 +37,7 @@
                             </div>
                             <div class="col-md-7 d-flex flex-wrap gap-2" id="accionesGrupo">
                                 <button type="button" class="btn btn-primary" id="btnGenerarGrupo"
-                                    data-roles="administrativo">
+                                    data-roles="administrativo,administrador">
                                     <i class="fas fa-id-card me-1"></i>Generar carnés del grupo
                                 </button>
                             </div>
@@ -75,14 +75,14 @@
 
                 <!-- Modal vista previa (HU-07-02) -->
                 <div class="modal fade" id="modalPrevia" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-dialog modal-dialog-centered" style="max-width: 560px">
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h5 class="modal-title">Vista previa del carné</h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal"
                                     aria-label="Cerrar"></button>
                             </div>
-                            <div class="modal-body d-flex justify-content-center" id="contenidoPrevia"></div>
+                            <div class="modal-body bg-light py-4 d-flex justify-content-center" id="contenidoPrevia"></div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary"
                                     id="btnCancelarGeneracion">Cancelar</button>
