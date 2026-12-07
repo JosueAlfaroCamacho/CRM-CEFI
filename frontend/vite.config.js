@@ -47,6 +47,7 @@ export default defineConfig({
         'prospectos-lista': resolve(rootDir, 'src/pages/prospectos/lista.html'),
         'prospectos-expediente': resolve(rootDir, 'src/pages/prospectos/expediente.html'),
         'prospectos-duplicados': resolve(rootDir, 'src/pages/prospectos/duplicados.html'),
+        'prospectos-conversion': resolve(rootDir, 'src/pages/prospectos/conversion.html'),
         'matricula-registro': resolve(rootDir, 'src/pages/matricula/registro.html'),
 
         // Bloque Diego: IMAS, Talleres, Carnés y Permanencia (M03, M05, M06, M07, M08, M15)
