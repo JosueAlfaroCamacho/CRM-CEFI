@@ -1,33 +1,231 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     {{> layouts/head pageTitle="Proformas IMAS" }}
 </head>
+
 <body>
     <div class="dashboard-main-wrapper">
         {{> layouts/header }}
         {{> layouts/sidebar activePage="imas-proformas" }}
 
         <div class="dashboard-wrapper">
-            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrativo,direccion,administrador">
-                {{> components/module-placeholder
-                    section="Estudiantes e IMAS"
-                    title="Gestión de Proformas IMAS"
-                    moduleCode="M03"
-                    owner="Diego Quirós"
-                    branch="feat/imas-proformas"
-                    hus="HU-03-01 a HU-03-05"
-                    priority="Must (Ola 1)"
-                    rolesText="Personal administrativo (CRUD y vinculación), Dirección y Administrador (consulta)"
-                    jsPath="src/js/pages/estudiantes/proformas-imas.js"
-                    summary="Registro de proformas individuales o grupales entregadas al IMAS, seguimiento de estado, vínculo único con matrícula y medición de conversión."
-                    scopeDetail="Único punto donde se crea y retira el vínculo entre una proforma aprobada y la matrícula de un beneficiario IMAS (HU-03-03). Permite filtrar por estado, programa o período y registrar el plazo de respuesta para alertas (HU-04-02)."
-                }}
+            <div class="container-fluid dashboard-content" id="main-content"
+                data-page-roles="administrativo,direccion,administrador">
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <nav aria-label="Ruta de navegación">
+                            <ol class="breadcrumb small mb-1">
+                                <li class="breadcrumb-item"><a href="/index.html">Panel Principal</a></li>
+                                <li class="breadcrumb-item">Estudiantes e IMAS</li>
+                                <li class="breadcrumb-item active" aria-current="page">Gestión de Proformas IMAS</li>
+                            </ol>
+                        </nav>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <h1 class="pageheader-title mb-0">Gestión de Proformas IMAS</h1>
+                            <button type="button" class="btn btn-primary" id="btnNuevaProforma"
+                                data-roles="administrativo">
+                                <i class="fas fa-plus me-1"></i>Nueva proforma
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Indicador de conversión (HU-03-04) -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <div class="text-muted small">Proformas entregadas</div>
+                                <div class="fs-2 fw-bold text-cefi-navy" id="kpiEntregadas">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <div class="text-muted small">Convertidas en matrícula</div>
+                                <div class="fs-2 fw-bold text-success" id="kpiConvertidas">0</div>
+                                <div class="small text-muted" id="kpiNota"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtros (HU-03-05) -->
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-3">
+                                <label for="filtroEstado" class="form-label">Estado</label>
+                                <select class="form-select" id="filtroEstado"></select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="filtroPrograma" class="form-label">Programa</label>
+                                <select class="form-select" id="filtroPrograma"></select>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="filtroDesde" class="form-label">Desde</label>
+                                <input type="date" class="form-control" id="filtroDesde">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="filtroHasta" class="form-label">Hasta</label>
+                                <input type="date" class="form-control" id="filtroHasta">
+                            </div>
+                            <div class="col-md-2 d-flex gap-2">
+                                <button type="button" class="btn btn-primary" id="btnAplicarFiltros">Filtrar</button>
+                                <button type="button" class="btn btn-outline-secondary"
+                                    id="btnLimpiarFiltros">Limpiar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Listado (HU-03-02) -->
+                <div class="card">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0 fw-bold text-cefi-navy"><i
+                                class="fas fa-file-invoice me-2 text-success"></i>Proformas</h6>
+                        <span class="small text-muted" id="cantidadFiltradas"></span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Programa</th>
+                                        <th>Monto</th>
+                                        <th>Fecha de entrega</th>
+                                        <th>Beneficiario / Grupo</th>
+                                        <th>Plazo de respuesta</th>
+                                        <th>Estado</th>
+                                        <th>Matrícula vinculada</th>
+                                        <th class="text-end">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyProformas"></tbody>
+                            </table>
+                        </div>
+                        <p class="text-muted text-center py-4 mb-0 d-none" id="mensajeVacio"></p>
+                    </div>
+                </div>
+
+                <!-- Modal nueva proforma (HU-03-01) -->
+                <div class="modal fade" id="modalProforma" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content">
+                            <form id="formProforma" novalidate>
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Nueva proforma entregada al IMAS</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Cerrar"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="alert alert-danger small d-none" id="errorProforma" role="alert"></div>
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <label for="pTipo" class="form-label">Tipo *</label>
+                                            <select class="form-select" id="pTipo">
+                                                <option value="individual">Individual</option>
+                                                <option value="grupal">Grupal</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <label for="pPrograma" class="form-label">Programa *</label>
+                                            <select class="form-select" id="pPrograma"></select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="pMonto" class="form-label">Monto (₡) *</label>
+                                            <input type="number" min="1" class="form-control" id="pMonto">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="pFecha" class="form-label">Fecha de entrega *</label>
+                                            <input type="date" class="form-control" id="pFecha">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="pPlazo" class="form-label">Plazo de respuesta (opcional)</label>
+                                            <input type="date" class="form-control" id="pPlazo">
+                                        </div>
+                                        <div class="col-12" id="grupoBeneficiario">
+                                            <label for="pBeneficiario" class="form-label">Beneficiario *</label>
+                                            <select class="form-select" id="pBeneficiario"></select>
+                                        </div>
+                                        <div class="col-12 d-none" id="grupoGrupal">
+                                            <label for="pGrupo" class="form-label">Grupo de beneficiarios *</label>
+                                            <select class="form-select" id="pGrupo"></select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Cerrar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar proforma</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal estado (HU-03-02) -->
+                <div class="modal fade" id="modalEstado" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <form id="formEstado" novalidate>
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modalEstadoTitulo">Actualizar estado</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Cerrar"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <input type="hidden" id="estadoProformaId">
+                                    <label for="estadoNuevo" class="form-label">Estado *</label>
+                                    <select class="form-select" id="estadoNuevo"></select>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Cerrar</button>
+                                    <button type="submit" class="btn btn-primary">Confirmar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal vincular matrícula (HU-03-03) -->
+                <div class="modal fade" id="modalVinculo" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <form id="formVinculo" novalidate>
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modalVinculoTitulo">Vincular con matrícula</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Cerrar"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <input type="hidden" id="vinculoProformaId">
+                                    <div class="alert alert-danger small d-none" id="errorVinculo" role="alert"></div>
+                                    <label for="vinculoMatricula" class="form-label">Matrícula del beneficiario
+                                        *</label>
+                                    <select class="form-select" id="vinculoMatricula"></select>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Cerrar</button>
+                                    <button type="submit" class="btn btn-primary">Confirmar vinculación</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
             </div>
             {{> layouts/footer }}
         </div>
     </div>
 
     {{> layouts/scripts }}
+        <script type="module" src="/js/pages/estudiantes/proformas-imas.js"></script>
 </body>
+
 </html>
