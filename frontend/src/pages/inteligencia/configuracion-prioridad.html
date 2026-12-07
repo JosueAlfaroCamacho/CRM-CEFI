@@ -10,24 +10,321 @@
 
         <div class="dashboard-wrapper">
             <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrador">
-                {{> components/module-placeholder
-                    section="Inteligencia y Dirección"
-                    title="Configuración de Pesos y Umbrales de Priorización"
-                    moduleCode="M13-04"
-                    owner="Román Elizondo"
-                    branch="feat/priorizacion-config"
-                    hus="HU-13-01 (Escenarios 6–8) · HU-13-04"
-                    priority="Could (Ola 2)"
-                    rolesText="Solo Administrador"
-                    jsPath="src/js/pages/reportes/prioridad-config.js"
-                    summary="Ajuste sin código de los pesos ponderados (suma obligatoria = 100), umbrales ascendentes (Alta/Media/Baja) y verificación histórica de consistencia."
-                    scopeDetail="Permite editar los pesos iniciales de @core/constants.js (programa 15, interacciones 35, tiempo de respuesta 20, estado 30), valida que los umbrales sean estrictamente ascendentes y muestra la verificación de conversión real por nivel de prioridad en períodos cerrados."
-                }}
+
+                <!-- Encabezado -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h1 class="pageheader-title mb-0">Pesos y Umbrales de Priorización</h1>
+                        <p class="text-muted small mb-0">
+                            Calibra el motor de puntuación Smart Closer sin código y valida su consistencia histórica.
+                        </p>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <a href="/pages/inteligencia/smart-closer.html" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-wand-magic-sparkles me-1"></i>Ver Smart Closer
+                        </a>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="btnRestablecerDefault">
+                            <i class="fas fa-rotate-left me-1"></i>Restablecer valores CEFI
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navegación de vistas -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <ul class="nav pc-nav-pills" id="prioridadTabs" role="tablist">
+                        <li class="nav-item" role="none">
+                            <button
+                                type="button"
+                                class="nav-link active"
+                                id="tab-calibracion-btn"
+                                data-bs-toggle="tab"
+                                data-bs-target="#tabCalibracion"
+                                role="tab"
+                                aria-controls="tabCalibracion"
+                                aria-selected="true"
+                            >
+                                <i class="fas fa-sliders me-1"></i>Pesos y Umbrales
+                            </button>
+                        </li>
+                        <li class="nav-item" role="none">
+                            <button
+                                type="button"
+                                class="nav-link"
+                                id="tab-consistencia-btn"
+                                data-bs-toggle="tab"
+                                data-bs-target="#tabConsistencia"
+                                role="tab"
+                                aria-controls="tabConsistencia"
+                                aria-selected="false"
+                            >
+                                <i class="fas fa-chart-line me-1"></i>Consistencia Histórica
+                            </button>
+                        </li>
+                        <li class="nav-item" role="none">
+                            <button
+                                type="button"
+                                class="nav-link"
+                                id="tab-historial-btn"
+                                data-bs-toggle="tab"
+                                data-bs-target="#tabHistorial"
+                                role="tab"
+                                aria-controls="tabHistorial"
+                                aria-selected="false"
+                            >
+                                <i class="fas fa-clock-rotate-left me-1"></i>Historial de Cambios
+                            </button>
+                        </li>
+                    </ul>
+                    <span class="badge bg-light text-muted border fw-normal" id="estadoGuardadoBadge">
+                        Sin cambios pendientes
+                    </span>
+                </div>
+
+                <div class="tab-content">
+                    <!-- TAB 1: CALIBRACIÓN DE PESOS Y UMBRALES -->
+                    <div class="tab-pane fade show active" id="tabCalibracion" role="tabpanel" aria-labelledby="tab-calibracion-btn">
+                        <form id="prioridadConfigForm" novalidate>
+                            <div class="row g-3">
+                                <!-- Columna izquierda: controles -->
+                                <div class="col-lg-7">
+                                    <!-- Pesos ponderados -->
+                                    <div class="pc-card p-3 p-md-4 mb-3">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                            <div>
+                                                <h2 class="h6 fw-bold text-dark mb-0">Pesos ponderados por criterio</h2>
+                                                <p class="text-muted small mb-0">La suma de los cuatro criterios debe ser exactamente 100.</p>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="pc-sum-badge is-valid" id="pesosSumaBadge">100 / 100</span>
+                                                <button type="button" class="btn btn-sm btn-outline-primary d-none" id="btnAutoAjustar">
+                                                    Ajustar a 100
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Barra apilada proporcional -->
+                                        <div class="pc-weight-bar mb-3" id="pesosBarraApilada" role="img" aria-label="Distribución proporcional de pesos">
+                                            <div class="pc-weight-seg seg-interacciones" id="segInteracciones" style="width: 35%"></div>
+                                            <div class="pc-weight-seg seg-estado" id="segEstado" style="width: 30%"></div>
+                                            <div class="pc-weight-seg seg-tiempo" id="segTiempo" style="width: 20%"></div>
+                                            <div class="pc-weight-seg seg-programa" id="segPrograma" style="width: 15%"></div>
+                                        </div>
+
+                                        <!-- Presets discretos -->
+                                        <div class="d-flex flex-wrap align-items-center gap-1 mb-3">
+                                            <span class="small text-muted me-1">Perfiles rápidos:</span>
+                                            <div class="d-flex flex-wrap gap-1" id="presetsContainer"></div>
+                                        </div>
+
+                                        <!-- Controles por criterio -->
+                                        <div id="criteriosContainer"></div>
+                                    </div>
+
+                                    <!-- Umbrales ascendentes -->
+                                    <div class="pc-card p-3 p-md-4 mb-3">
+                                        <div class="mb-3">
+                                            <h2 class="h6 fw-bold text-dark mb-0">Umbrales de clasificación</h2>
+                                            <p class="text-muted small mb-0">
+                                                Definen el corte de 0 a 100 en orden estrictamente ascendente (Baja &lt; Media &lt; Alta).
+                                            </p>
+                                        </div>
+
+                                        <!-- Escala visual de bandas -->
+                                        <div class="pc-threshold-track" id="umbralesTrack" role="img" aria-label="Rangos de prioridad de 0 a 100">
+                                            <div class="pc-band band-baja" id="bandBaja" style="width: 40%">Baja (0–39)</div>
+                                            <div class="pc-band band-media" id="bandMedia" style="width: 30%">Media (40–69)</div>
+                                            <div class="pc-band band-alta" id="bandAlta" style="width: 30%">Alta (70–100)</div>
+                                        </div>
+                                        <div class="pc-threshold-ticks mb-3">
+                                            <span>0</span>
+                                            <span id="tickMedia">Media ≥ 40</span>
+                                            <span id="tickAlta">Alta ≥ 70</span>
+                                            <span>100</span>
+                                        </div>
+
+                                        <div class="row g-3">
+                                            <div class="col-sm-6">
+                                                <label for="inputUmbralMedia" class="form-label small fw-semibold mb-1">
+                                                    Umbral Prioridad Media (mínimo)
+                                                </label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text">≥</span>
+                                                    <input
+                                                        type="number"
+                                                        class="form-control fw-semibold"
+                                                        id="inputUmbralMedia"
+                                                        min="1"
+                                                        max="98"
+                                                        step="1"
+                                                        value="40"
+                                                    >
+                                                    <span class="input-group-text">pts</span>
+                                                </div>
+                                                <div class="form-text" id="rangoBajaMediaHelp">Prioridad Baja: 0–39 · Media: 40–69</div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <label for="inputUmbralAlta" class="form-label small fw-semibold mb-1">
+                                                    Umbral Prioridad Alta (mínimo)
+                                                </label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text">≥</span>
+                                                    <input
+                                                        type="number"
+                                                        class="form-control fw-semibold"
+                                                        id="inputUmbralAlta"
+                                                        min="2"
+                                                        max="100"
+                                                        step="1"
+                                                        value="70"
+                                                    >
+                                                    <span class="input-group-text">pts</span>
+                                                </div>
+                                                <div class="form-text" id="rangoAltaHelp">Prioridad Alta: 70–100 puntos</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Alertas y botones de guardado -->
+                                    <div class="alert alert-danger py-2 px-3 small d-none mb-3" id="configValidationAlert" role="alert"></div>
+
+                                    <div class="d-flex flex-wrap justify-content-end gap-2">
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" id="btnDescartarCambios" disabled>
+                                            Descartar cambios
+                                        </button>
+                                        <button type="submit" class="btn btn-primary btn-sm px-4" id="btnGuardarConfig" disabled>
+                                            <i class="fas fa-floppy-disk me-1"></i>Guardar configuración
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Columna derecha: impacto en vivo -->
+                                <div class="col-lg-5">
+                                    <div class="pc-card p-3 p-md-4 mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <div>
+                                                <h2 class="h6 fw-bold text-dark mb-0">Impacto en prospectos activos</h2>
+                                                <p class="text-muted small mb-0" id="impactoResumenSub">
+                                                    Simulación en vivo sobre la cartera actual del CRM.
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div class="row g-2 mb-3" id="impactoTiles"></div>
+
+                                        <div class="pc-section-title mb-2">Prospectos con cambio de puntaje o nivel</div>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm align-middle mb-0">
+                                                <thead class="table-light">
+                                                    <tr class="small text-muted">
+                                                        <th>Prospecto</th>
+                                                        <th class="text-center">Antes</th>
+                                                        <th class="text-center">Ahora</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="impactoCambiosBody"></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <div class="pc-note">
+                                        <i class="fas fa-circle-info me-1 text-primary"></i>
+                                        Esta puntuación orienta el orden de atención del asesor; no representa una probabilidad exacta de matrícula.
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- TAB 2: CONSISTENCIA HISTÓRICA (HU-13-04) -->
+                    <div class="tab-pane fade" id="tabConsistencia" role="tabpanel" aria-labelledby="tab-consistencia-btn">
+                        <div class="pc-card p-3 p-md-4 mb-3">
+                            <div class="row g-2 align-items-end mb-3">
+                                <div class="col-md-5">
+                                    <label for="selectPeriodoHistorico" class="form-label small fw-semibold mb-1">
+                                        Período académico cerrado
+                                    </label>
+                                    <select class="form-select form-select-sm" id="selectPeriodoHistorico"></select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="selectModoEvaluacion" class="form-label small fw-semibold mb-1">
+                                        Evaluar consistencia con
+                                    </label>
+                                    <select class="form-select form-select-sm" id="selectModoEvaluacion">
+                                        <option value="borrador">Configuración en pantalla (borrador)</option>
+                                        <option value="guardada">Configuración vigente guardada</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3 text-md-end">
+                                    <span class="small text-muted" id="resumenPesosEvaluados"></span>
+                                </div>
+                            </div>
+
+                            <!-- Diagnóstico -->
+                            <div class="pc-consistency-banner is-ok mb-3" id="consistenciaBanner"></div>
+
+                            <!-- KPIs del período -->
+                            <div class="row g-2 mb-3" id="consistenciaKpis"></div>
+
+                            <!-- Tabla de conversión real por nivel -->
+                            <div class="table-responsive">
+                                <table class="table align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr class="small text-muted">
+                                            <th>Nivel de prioridad</th>
+                                            <th>Rango</th>
+                                            <th class="text-center">Cerrados</th>
+                                            <th class="text-center">Matriculados</th>
+                                            <th class="text-center">No matriculados</th>
+                                            <th style="min-width: 190px">Conversión real</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="consistenciaTablaBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="pc-note">
+                            <i class="fas fa-shield-halved me-1 text-primary"></i>
+                            Verificación basada en períodos cerrados de demostración (datos ficticios). Si un nivel inferior supera en conversión real a uno superior, revise los pesos asignados antes de aplicarlos al período activo.
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: HISTORIAL DE CAMBIOS -->
+                    <div class="tab-pane fade" id="tabHistorial" role="tabpanel" aria-labelledby="tab-historial-btn">
+                        <div class="pc-card p-3 p-md-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h2 class="h6 fw-bold text-dark mb-0">Historial de calibraciones</h2>
+                                    <p class="text-muted small mb-0">Cada actualización queda registrada además en la Bitácora de Auditoría.</p>
+                                </div>
+                                <a href="/pages/admin/auditoria.html" class="btn btn-outline-secondary btn-sm">
+                                    <i class="fas fa-shield-halved me-1"></i>Ver Bitácora
+                                </a>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr class="small text-muted">
+                                            <th>Fecha</th>
+                                            <th>Responsable</th>
+                                            <th>Acción</th>
+                                            <th>Pesos (Int / Est / SLA / Prog)</th>
+                                            <th>Umbrales (Media / Alta)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="historialCambiosBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
             {{> layouts/footer }}
         </div>
     </div>
 
     {{> layouts/scripts }}
+    <script type="module" src="/js/pages/reportes/prioridad-config.js"></script>
 </body>
 </html>
