@@ -58,6 +58,7 @@ export default defineConfig({
 
         // Bloque Román: Inteligencia y Reportería (M10, M12, M13, M20)
         'smart-closer': resolve(rootDir, 'src/pages/inteligencia/smart-closer.html'),
+        'whatsapp-inbox': resolve(rootDir, 'src/pages/inteligencia/whatsapp-inbox.html'),
         'configuracion-prioridad': resolve(rootDir, 'src/pages/inteligencia/configuracion-prioridad.html'),
         'analitica-mapa': resolve(rootDir, 'src/pages/inteligencia/mapa.html'),
         reportes: resolve(rootDir, 'src/pages/reportes/index.html'),

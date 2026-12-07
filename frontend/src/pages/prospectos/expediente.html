@@ -1,33 +1,141 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     {{> layouts/head pageTitle="Seguimiento y Estados" }}
 </head>
+
 <body>
     <div class="dashboard-main-wrapper">
         {{> layouts/header }}
         {{> layouts/sidebar activePage="prospectos-expediente" }}
 
         <div class="dashboard-wrapper">
-            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="asesor,administrativo,administrador">
-                {{> components/module-placeholder
-                    section="Captación y Matrícula"
-                    title="Expediente, Seguimiento y Máquina de Estados"
-                    moduleCode="M02 + M17"
-                    owner="Josué Alfaro"
-                    branch="feat/seguimiento-estados"
-                    hus="HU-01-02 · HU-02-01 a HU-02-04 · HU-17-01 a HU-17-05"
-                    priority="Must (Ola 1)"
-                    rolesText="Asesor (gestionar sus prospectos), Personal administrativo (iniciar matrícula y conversión), Administrador (consulta)"
-                    jsPath="src/js/pages/prospectos/expediente.js"
-                    summary="Bitácora de interacciones, cambio de estado validado contra la matriz centralizada, motivo obligatorio de no matrícula, reactivación con nota e historial inmutable."
-                    scopeDetail="Consume @core/state-machine.js como única fuente de verdad de transiciones válidas (contactado, en seguimiento, sin respuesta, matriculado, no matriculado). Incluye botón para iniciar matrícula oficial en HU-09-01 y panel lateral reservado para las recomendaciones de Smart Closer (HU-12)."
-                }}
+            <div class="container-fluid dashboard-content" id="main-content"
+                data-page-roles="asesor,administrativo,administrador">
+
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <nav aria-label="Ruta de navegación">
+                            <ol class="breadcrumb small mb-1">
+                                <li class="breadcrumb-item"><a href="/index.html">Panel Principal</a></li>
+                                <li class="breadcrumb-item">Captación y Matrícula</li>
+                                <li class="breadcrumb-item active" aria-current="page">Expediente</li>
+                            </ol>
+                        </nav>
+                        <h1 class="pageheader-title">Expediente, Seguimiento y Estados</h1>
+                    </div>
+                </div>
+
+                <!-- Selector cuando no hay id o no hay acceso -->
+                <div id="expedienteVacio" class="card mb-3" hidden>
+                    <div class="card-body">
+                        <p id="expedienteVacioMsg" class="mb-3"></p>
+                        <ul class="list-group" id="expedienteSelector"></ul>
+                    </div>
+                </div>
+                <div id="expedienteContenido" hidden>
+
+                    <!-- Cabecera (HU-17-05 esc. 4) -->
+                    <div class="card mb-3">
+                        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+                            <div>
+                                <h3 class="mb-1" id="expNombre"></h3>
+                                <span id="expEstado" class="badge"></span>
+                                <small class="text-muted ms-2">Última transición: <span
+                                        id="expUltimaTransicion"></span></small>
+                                <ul class="list-unstyled small mt-2 mb-0" id="expDatos"></ul>
+                            </div>
+                            <a id="btnIniciarMatricula" href="#" class="btn btn-success" data-roles="administrativo">
+                                <i class="fas fa-graduation-cap me-1"></i>Iniciar matrícula
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-lg-8">
+                            <!-- Bitácora de interacciones -->
+                            <div class="card mb-3">
+                                <div class="card-header bg-white py-3">
+                                    <h6 class="mb-0 fw-bold text-cefi-navy"><i
+                                            class="fas fa-comments me-2 text-primary"></i>Bitácora de interacciones</h6>
+                                </div>
+                                <div class="card-body">
+                                    <form id="interaccionForm" class="mb-3" data-roles="asesor">
+                                        <label for="interaccionNota" class="form-label">Nueva interacción</label>
+                                        <textarea id="interaccionNota" class="form-control mb-2" rows="2"></textarea>
+                                        <button type="submit" class="btn btn-primary btn-sm">Registrar</button>
+                                    </form>
+                                    <ul class="list-group" id="interaccionesLista"></ul>
+                                </div>
+                            </div>
+
+                            <!-- Historial inmutable (HU-17-04) -->
+                            <div class="card">
+                                <div class="card-header bg-white py-3">
+                                    <h6 class="mb-0 fw-bold text-cefi-navy"><i
+                                            class="fas fa-clock-rotate-left me-2 text-secondary"></i>Historial de
+                                        estados</h6>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-group" id="historialLista"></ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <!-- Cambio de estado (HU-17-01/02/03) -->
+                            <div class="card mb-3" data-roles="asesor">
+                                <div class="card-header bg-white py-3">
+                                    <h6 class="mb-0 fw-bold text-cefi-navy"><i
+                                            class="fas fa-arrows-rotate me-2 text-success"></i>Cambiar estado</h6>
+                                </div>
+                                <div class="card-body">
+                                    <form id="estadoForm">
+                                        <div class="mb-3">
+                                            <label for="estadoNuevo" class="form-label">Nuevo estado</label>
+                                            <select id="estadoNuevo" class="form-select"></select>
+                                        </div>
+                                        <div class="mb-3 d-none" id="motivoWrap">
+                                            <label for="motivoSelect" class="form-label">Motivo de no matrícula
+                                                *</label>
+                                            <select id="motivoSelect" class="form-select"></select>
+                                        </div>
+                                        <div class="mb-3 d-none" id="descripcionWrap">
+                                            <label for="descripcionTexto" class="form-label">Descripción *</label>
+                                            <textarea id="descripcionTexto" class="form-control" rows="2"></textarea>
+                                        </div>
+                                        <div class="mb-3 d-none" id="notaWrap">
+                                            <label for="notaTexto" class="form-label">Nota de reactivación *</label>
+                                            <textarea id="notaTexto" class="form-control" rows="2"></textarea>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary w-100">Confirmar cambio</button>
+                                    </form>
+                                    <div id="estadoBloqueado" class="alert alert-info small mb-0 d-none">
+                                        Este prospecto ya posee registro de estudiante matriculado. No hay cambios de
+                                        estado disponibles.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Reservado para Smart Closer (HU-12) -->
+                            <div class="card" id="smartCloserPanel">
+                                <div class="card-body small text-muted">
+                                    <i class="fas fa-lightbulb me-1"></i>Panel reservado para las recomendaciones de
+                                    Smart Closer (HU-12).
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
             {{> layouts/footer }}
         </div>
     </div>
 
     {{> layouts/scripts }}
+    <script type="module" src="/js/pages/prospectos/expediente.js"></script>
 </body>
+
 </html>
