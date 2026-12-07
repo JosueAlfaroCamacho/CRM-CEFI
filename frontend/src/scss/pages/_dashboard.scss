@@ -303,24 +303,233 @@
   justify-content: center;
   border-radius: 4px;
   font-size: 20px;
-  
+
   &.bg-primary-light {
     background-color: rgba($primary, 0.1);
     color: $primary;
   }
-  
+
   &.bg-success-light {
     background-color: rgba($success, 0.1);
     color: $success;
   }
-  
+
   &.bg-warning-light {
     background-color: rgba($warning, 0.1);
     color: $warning;
   }
-  
+
   &.bg-info-light {
     background-color: rgba($info, 0.1);
     color: $info;
   }
+}
+
+// ============================================================
+// Panel Principal CEFI Smart Closer (minimalista y descansado)
+// ============================================================
+
+.dash-hero {
+  background: linear-gradient(135deg, $cefi-navy 0%, $cefi-blue 100%);
+  border-radius: 0.9rem;
+  padding: 1.35rem 1.5rem;
+  color: $white;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 24px -10px rgba($cefi-navy, 0.35);
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: -40px;
+    top: -50px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba($cefi-lime, 0.22) 0%, transparent 70%);
+    pointer-events: none;
+  }
+}
+
+.dash-hero-logo {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  background-color: $white;
+  border-radius: 50%;
+  padding: 3px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  flex-shrink: 0;
+}
+
+.dash-hero-title {
+  font-family: $font-family-display;
+  font-size: 1.85rem;
+  letter-spacing: 0.03em;
+  line-height: 1.05;
+  color: $white;
+}
+
+.dash-hero-sub {
+  font-size: 0.84rem;
+  color: rgba($white, 0.82);
+}
+
+.dash-btn-lime {
+  background-color: $cefi-lime;
+  border-color: $cefi-lime;
+  color: $cefi-ink;
+
+  &:hover,
+  &:focus {
+    background-color: darken($cefi-lime, 6%);
+    border-color: darken($cefi-lime, 6%);
+    color: $cefi-ink;
+  }
+}
+
+.dash-kpi {
+  display: block;
+  text-decoration: none;
+  background-color: $white;
+  border: 1px solid rgba($cefi-navy, 0.07);
+  border-radius: 0.85rem;
+  padding: 1.2rem 1.25rem;
+  height: 100%;
+  box-shadow: 0 2px 10px rgba($cefi-navy, 0.03);
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    border-color 0.16s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px -8px rgba($cefi-navy, 0.12);
+    border-color: rgba($cefi-blue, 0.22);
+  }
+}
+
+.dash-kpi-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: $gray-500;
+}
+
+.dash-kpi-val {
+  font-family: $font-family-display;
+  font-size: 2.3rem;
+  line-height: 1.05;
+  color: $cefi-navy;
+  margin: 0.3rem 0 0.2rem;
+}
+
+.dash-kpi-sub {
+  font-size: 0.78rem;
+  color: $gray-500;
+}
+
+.dash-kpi-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+
+  &.is-indigo {
+    background-color: rgba($cefi-indigo, 0.1);
+    color: $cefi-indigo;
+  }
+}
+
+.dash-card {
+  background-color: $white;
+  border: 1px solid rgba($cefi-navy, 0.07);
+  border-radius: 0.85rem;
+  box-shadow: 0 2px 10px rgba($cefi-navy, 0.03);
+}
+
+.dash-card-header {
+  padding: 1.05rem 1.25rem;
+  border-bottom: 1px solid rgba($cefi-navy, 0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.dash-card-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: $cefi-navy;
+  margin: 0;
+}
+
+.dash-score-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 28px;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+
+  &.is-alta {
+    background-color: rgba($danger, 0.11);
+    color: $danger;
+  }
+
+  &.is-media {
+    background-color: rgba(#d97706, 0.13);
+    color: #92400e;
+  }
+
+  &.is-baja {
+    background-color: $gray-100;
+    color: $gray-700;
+  }
+
+  &.is-sin_puntuacion {
+    background-color: $gray-100;
+    color: $gray-500;
+  }
+}
+
+.dash-list-row {
+  padding: 0.95rem 1.25rem;
+  border-bottom: 1px solid rgba($cefi-navy, 0.05);
+  transition: background-color 0.12s ease;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &:hover {
+    background-color: $gray-50;
+  }
+}
+
+.dash-list-link {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba($cefi-blue, 0.04);
+    color: inherit;
+  }
+}
+
+.dash-chat-note {
+  background-color: rgba(#f59e0b, 0.12);
+  border-left: 3px solid #d97706;
+  border-radius: 0.35rem;
+  padding: 0.3rem 0.55rem;
+  font-size: 0.76rem;
+  color: #78350f;
+  line-height: 1.35;
 }
