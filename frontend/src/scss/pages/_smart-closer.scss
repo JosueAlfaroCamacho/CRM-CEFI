@@ -1,0 +1,569 @@
+// Estilos minimalistas del módulo CEFI Smart Closer (M12 + M13)
+// Identidad visual CEFI con enfoque limpio y baja carga cognitiva
+// Responsable: Román Elizondo · Rama: feat/smart-closer
+
+// Franja discreta de métricas en línea (reemplaza las 4 tarjetas KPI)
+.sc-inline-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: $gray-600;
+
+  .sc-metric-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+
+    strong {
+      color: $cefi-ink;
+    }
+  }
+
+  .sc-metric-sep {
+    color: $gray-300;
+  }
+
+  .sc-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+}
+
+.sc-readonly-strip {
+  background-color: rgba($cefi-blue, 0.06);
+  border-left: 3px solid $cefi-blue;
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  color: $cefi-ink;
+}
+
+.sc-clean-card {
+  border-radius: 0.8rem;
+  border: 1px solid rgba($cefi-navy, 0.08);
+  box-shadow: 0 2px 12px rgba($cefi-navy, 0.04);
+}
+
+// Pills de filtro rápido en la agenda
+.sc-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.sc-filter-pill {
+  border: 1px solid $gray-200;
+  background-color: $white;
+  color: $gray-600;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.24rem 0.6rem;
+  border-radius: 999px;
+  transition: all 0.15s ease;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $cefi-blue;
+    color: $cefi-navy;
+  }
+
+  &.is-active {
+    background-color: $cefi-navy;
+    border-color: $cefi-navy;
+    color: $white;
+  }
+
+  .sc-pill-count {
+    opacity: 0.78;
+    margin-left: 0.2rem;
+  }
+}
+
+// Agenda Priorizada (lista ligera sin ruido visual)
+.sc-agenda-list {
+  max-height: 640px;
+  overflow-y: auto;
+  background-color: $white;
+}
+
+.sc-agenda-item {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid $gray-100;
+  border-left: 3px solid transparent;
+  background-color: $white;
+  padding: 0.85rem 1rem;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+  cursor: pointer;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &:hover {
+    background-color: $gray-50;
+  }
+
+  &.is-selected {
+    background-color: rgba($cefi-indigo, 0.045);
+    border-left-color: $cefi-indigo;
+  }
+
+  &.is-priority-cerrado {
+    opacity: 0.78;
+  }
+}
+
+.sc-sla-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: $danger;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+// Medidor circular SVG
+.sc-ring-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  svg {
+    transform: rotate(-90deg);
+  }
+
+  .sc-ring-track {
+    fill: none;
+    stroke: $gray-200;
+  }
+
+  .sc-ring-progress {
+    fill: none;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.35s ease;
+  }
+
+  .sc-ring-text {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  &.ring-sm {
+    width: 44px;
+    height: 44px;
+
+    .sc-ring-val {
+      font-family: $font-family-display;
+      font-size: 1.15rem;
+      color: $cefi-ink;
+    }
+  }
+
+  &.ring-lg {
+    width: 68px;
+    height: 68px;
+
+    .sc-ring-val {
+      font-family: $font-family-display;
+      font-size: 1.65rem;
+      color: $cefi-navy;
+    }
+
+    .sc-ring-sub {
+      font-size: 0.56rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: $gray-500;
+      font-weight: 700;
+    }
+  }
+}
+
+.sc-stroke-alta {
+  stroke: $danger;
+}
+
+.sc-stroke-media {
+  stroke: #d4a600;
+}
+
+.sc-stroke-baja {
+  stroke: $gray-500;
+}
+
+.sc-stroke-sin_puntuacion {
+  stroke: $gray-300;
+}
+
+.sc-stroke-cerrado {
+  stroke: $cefi-green;
+}
+
+// Pestañas limpias
+.sc-nav-pills {
+  background-color: $gray-100;
+  padding: 0.25rem;
+  border-radius: 0.6rem;
+  gap: 0.2rem;
+  display: inline-flex;
+
+  .nav-link {
+    color: $gray-600;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border-radius: 0.45rem;
+    padding: 0.42rem 0.85rem;
+    transition: all 0.15s ease;
+
+    &:hover {
+      color: $cefi-navy;
+    }
+
+    &.active {
+      background-color: $white;
+      color: $cefi-indigo;
+      box-shadow: 0 1px 6px rgba($cefi-navy, 0.08);
+    }
+  }
+}
+
+// Bloque único de foco en Tab 1
+.sc-focus-box {
+  background-color: $gray-50;
+  border: 1px solid $gray-200;
+  border-radius: 0.75rem;
+  padding: 1.15rem;
+}
+
+.sc-empty-notice {
+  background-color: $white;
+  border: 1px dashed $gray-300;
+  border-radius: 0.6rem;
+  padding: 0.85rem 1rem;
+  font-size: 0.84rem;
+  color: $gray-600;
+}
+
+// Secciones colapsables (progressive disclosure)
+.sc-collapsible {
+  border: 1px solid $gray-200;
+  border-radius: 0.65rem;
+  background-color: $white;
+
+  summary {
+    list-style: none;
+    padding: 0.72rem 1rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: $cefi-navy;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    .sc-chevron {
+      font-size: 0.72rem;
+      color: $gray-500;
+      transition: transform 0.2s ease;
+    }
+  }
+
+  &[open] summary {
+    border-bottom: 1px solid $gray-100;
+
+    .sc-chevron {
+      transform: rotate(180deg);
+    }
+  }
+
+  .sc-collapsible-body {
+    padding: 0.9rem 1rem;
+  }
+}
+
+// Chips de objeción suaves
+.sc-objection-chip {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+
+  &.tone-precio {
+    background-color: rgba($cefi-yellow, 0.28);
+    color: #6b5300;
+  }
+
+  &.tone-horario {
+    background-color: rgba($cefi-blue, 0.1);
+    color: $cefi-blue;
+  }
+
+  &.tone-ubicacion {
+    background-color: rgba($info, 0.12);
+    color: #075985;
+  }
+
+  &.tone-indecision {
+    background-color: rgba($cefi-indigo, 0.1);
+    color: $cefi-indigo;
+  }
+
+  &.tone-tercero {
+    background-color: rgba($secondary, 0.12);
+    color: $gray-700;
+  }
+
+  &.tone-info {
+    background-color: rgba($cefi-green, 0.12);
+    color: $cefi-green;
+  }
+
+  &.tone-posterior {
+    background-color: rgba($cefi-navy, 0.1);
+    color: $cefi-navy;
+  }
+
+  &.tone-neutral {
+    background-color: $gray-100;
+    color: $gray-600;
+  }
+}
+
+.sc-objection-icon-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+  background-color: rgba($cefi-indigo, 0.09);
+  color: $cefi-indigo;
+}
+
+// Pasos del playbook táctico
+.sc-step-list {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 0;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.42rem 0;
+  }
+
+  .sc-step-num {
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background-color: rgba($cefi-indigo, 0.12);
+    color: $cefi-indigo;
+    font-size: 0.7rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+}
+
+// Lista compacta de programas afines CEFI 2026
+.sc-program-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.55rem;
+  background-color: $gray-50;
+}
+
+// Borrador estilo WhatsApp
+.sc-wa-shell {
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid rgba($cefi-green, 0.22);
+}
+
+.sc-wa-header {
+  background: linear-gradient(90deg, #075e54 0%, $cefi-green 100%);
+  color: $white;
+  padding: 0.65rem 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+
+  .sc-wa-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: rgba($white, 0.2);
+    color: $white;
+    font-weight: 700;
+    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+}
+
+.sc-wa-canvas {
+  background-color: #ece5dd;
+  padding: 0.9rem;
+}
+
+.sc-wa-bubble {
+  background-color: #dcf8c6;
+  border-radius: 0.65rem 0.65rem 0.2rem 0.65rem;
+  padding: 0.75rem;
+
+  textarea {
+    background-color: rgba($white, 0.9);
+    border: 1px solid rgba($cefi-green, 0.22);
+    border-radius: 0.45rem;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    resize: vertical;
+
+    &:focus {
+      background-color: $white;
+      border-color: $cefi-green;
+      box-shadow: 0 0 0 0.18rem rgba($cefi-green, 0.14);
+    }
+  }
+}
+
+// Selector de tono segmentado
+.sc-tone-group {
+  display: inline-flex;
+  background-color: $gray-100;
+  border-radius: 0.5rem;
+  padding: 0.2rem;
+  gap: 0.15rem;
+
+  .sc-tone-btn {
+    border: 0;
+    background: transparent;
+    color: $gray-600;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.32rem 0.72rem;
+    border-radius: 0.38rem;
+    cursor: pointer;
+
+    &.is-active {
+      background-color: $white;
+      color: $cefi-navy;
+      box-shadow: 0 1px 4px rgba($cefi-navy, 0.1);
+    }
+  }
+}
+
+// Regla de umbrales y barras de criterio (Tab 3)
+.sc-threshold-ruler {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    $gray-300 0%,
+    $gray-300 39%,
+    #f0c419 40%,
+    #f0c419 69%,
+    $danger 70%,
+    $danger 100%
+  );
+  margin: 0.75rem 0;
+
+  .sc-ruler-marker {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-color: $cefi-indigo;
+    border: 3px solid $white;
+    box-shadow: 0 2px 6px rgba($cefi-ink, 0.3);
+    transition: left 0.3s ease;
+  }
+}
+
+.sc-criterion-bar {
+  height: 7px;
+  border-radius: 999px;
+  background-color: $gray-200;
+  overflow: hidden;
+
+  .sc-criterion-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, $cefi-blue 0%, $cefi-indigo 100%);
+    transition: width 0.25s ease;
+  }
+
+  &.is-empty .sc-criterion-fill {
+    background: $gray-300;
+  }
+}
+
+// Línea de tiempo limpia
+.sc-timeline {
+  list-style: none;
+  padding-left: 1rem;
+  margin-bottom: 0;
+  border-left: 2px solid $gray-200;
+
+  li {
+    position: relative;
+    padding: 0 0 0.8rem 0.65rem;
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: -1.35rem;
+      top: 0.32rem;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: $cefi-indigo;
+      border: 2px solid $white;
+    }
+
+    &.is-expediente::before {
+      background-color: $cefi-green;
+    }
+  }
+}
