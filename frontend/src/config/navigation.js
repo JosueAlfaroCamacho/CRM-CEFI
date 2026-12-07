@@ -10,6 +10,14 @@ export const navigation = [
     roles: ['asesor', 'administrativo', 'direccion', 'administrador'],
     owner: 'Román'
   },
+  {
+    id: 'whatsapp-inbox',
+    label: 'Inbox WhatsApp',
+    icon: 'fa-whatsapp',
+    href: '/pages/inteligencia/whatsapp-inbox.html',
+    roles: ['asesor', 'administrativo', 'direccion', 'administrador'],
+    owner: 'Román'
+  },
   { divider: true, label: 'Captación y Matrícula' },
   {
     id: 'prospectos-lista',
@@ -35,6 +43,16 @@ export const navigation = [
     roles: ['administrador'],
     owner: 'Josué'
   },
+
+  {
+    id: 'prospectos-conversion',
+    label: 'Conversión de Prospectos',
+    icon: 'fa-chart-line',
+    href: '/pages/prospectos/conversion.html',
+    roles: ['administrativo', 'direccion', 'administrador'],
+    owner: 'Josué'
+  },
+
   {
     id: 'matricula-registro',
     label: 'Matrícula Oficial',

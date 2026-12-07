@@ -1,33 +1,193 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     {{> layouts/head pageTitle="Talleres por Programa" }}
 </head>
+
 <body>
     <div class="dashboard-main-wrapper">
         {{> layouts/header }}
         {{> layouts/sidebar activePage="estudiantes-talleres" }}
 
         <div class="dashboard-wrapper">
-            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrativo,direccion,administrador">
-                {{> components/module-placeholder
-                    section="Estudiantes e IMAS"
-                    title="Control de Talleres por Programa"
-                    moduleCode="M05"
-                    owner="Diego Quirós"
-                    branch="feat/talleres-asistencia"
-                    hus="HU-05-01 a HU-05-04"
-                    priority="Should (Ola 2)"
-                    rolesText="Personal administrativo (CRUD y asistencia), Dirección y Administrador (consulta)"
-                    jsPath="src/js/pages/estudiantes/talleres.js"
-                    summary="Programación flexible de talleres prácticos por programa y grupo, control de cupo, facilitador y registro de asistencia."
-                    scopeDetail="Valida que el estudiante tenga matrícula vigente en el grupo del taller (HU-09-01), no asume ausencia si aún no se registra asistencia, bloquea cancelación si ya existe asistencia registrada y alimenta el cálculo de riesgo de deserción (HU-15-01)."
-                }}
+            <div class="container-fluid dashboard-content" id="main-content"
+                data-page-roles="administrativo,direccion,administrador">
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <nav aria-label="Ruta de navegación">
+                            <ol class="breadcrumb small mb-1">
+                                <li class="breadcrumb-item"><a href="/index.html">Panel Principal</a></li>
+                                <li class="breadcrumb-item">Estudiantes e IMAS</li>
+                                <li class="breadcrumb-item active" aria-current="page">Control de Talleres por Programa
+                                </li>
+                            </ol>
+                        </nav>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <h1 class="pageheader-title mb-0">Control de Talleres por Programa</h1>
+                            <button type="button" class="btn btn-primary" id="btnNuevoTaller"
+                                data-roles="administrativo">
+                                <i class="fas fa-plus me-1"></i>Nuevo taller
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtros (HU-05-02) -->
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-4">
+                                <label for="filtroPrograma" class="form-label">Programa</label>
+                                <select class="form-select" id="filtroPrograma"></select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="filtroGrupo" class="form-label">Grupo</label>
+                                <select class="form-select" id="filtroGrupo"></select>
+                            </div>
+                            <div class="col-md-4 d-flex gap-2">
+                                <button type="button" class="btn btn-primary" id="btnAplicarFiltros"><i
+                                        class="fas fa-filter me-1"></i>Aplicar filtros</button>
+                                <button type="button" class="btn btn-outline-secondary"
+                                    id="btnLimpiarFiltros">Limpiar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Listado de talleres -->
+                <div class="card">
+                    <div class="card-header bg-white py-3">
+                        <h6 class="mb-0 fw-bold text-cefi-navy"><i
+                                class="fas fa-chalkboard-user me-2 text-success"></i>Talleres programados</h6>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0" id="tablaTalleres">
+                                <thead>
+                                    <tr>
+                                        <th>Programa</th>
+                                        <th>Grupo</th>
+                                        <th>Fecha</th>
+                                        <th>Lugar</th>
+                                        <th>Facilitador</th>
+                                        <th class="text-center">Cupo</th>
+                                        <th>Estado</th>
+                                        <th class="text-end">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyTalleres"></tbody>
+                            </table>
+                        </div>
+                        <p class="text-muted text-center py-4 mb-0 d-none" id="mensajeVacio"></p>
+                    </div>
+                </div>
+
+                <!-- Modal taller (HU-05-01 / HU-05-04) -->
+                <div class="modal fade" id="modalTaller" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content">
+                            <form id="formTaller" novalidate>
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modalTallerTitulo">Nuevo taller</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Cerrar"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <input type="hidden" id="tallerId">
+                                    <div class="alert alert-danger small d-none" id="errorTaller" role="alert"></div>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label for="tallerPrograma" class="form-label">Programa *</label>
+                                            <select class="form-select" id="tallerPrograma"></select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="tallerGrupo" class="form-label">Grupo *</label>
+                                            <select class="form-select" id="tallerGrupo"></select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="tallerFecha" class="form-label">Fecha *</label>
+                                            <input type="date" class="form-control" id="tallerFecha">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="tallerLugar" class="form-label">Lugar *</label>
+                                            <input type="text" class="form-control" id="tallerLugar">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="tallerCupo" class="form-label">Cupo *</label>
+                                            <input type="number" min="1" class="form-control" id="tallerCupo">
+                                        </div>
+                                        <div class="col-12">
+                                            <label for="tallerFacilitador" class="form-label">Facilitador *</label>
+                                            <input type="text" class="form-control" id="tallerFacilitador">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Cerrar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal asistencia (HU-05-03) -->
+                <div class="modal fade" id="modalAsistencia" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="modalAsistenciaTitulo">Asistencia</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Cerrar"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="formAsistencia" novalidate class="row g-3 align-items-end mb-3"
+                                    data-roles="administrativo">
+                                    <input type="hidden" id="asistenciaTallerId">
+                                    <div class="col-md-6">
+                                        <label for="asistenciaEstudiante" class="form-label">Estudiante *</label>
+                                        <select class="form-select" id="asistenciaEstudiante"></select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="asistenciaValor" class="form-label">Asistencia *</label>
+                                        <select class="form-select" id="asistenciaValor">
+                                            <option value="">Seleccione...</option>
+                                            <option value="presente">Presente</option>
+                                            <option value="ausente">Ausente</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button type="submit" class="btn btn-primary w-100">Registrar</button>
+                                    </div>
+                                </form>
+                                <div class="alert alert-danger small d-none" id="errorAsistencia" role="alert"></div>
+                                <div class="table-responsive">
+                                    <table class="table table-sm align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Estudiante</th>
+                                                <th>Asistencia</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbodyAsistencia"></tbody>
+                                    </table>
+                                </div>
+                                <p class="text-muted text-center py-3 mb-0 d-none" id="mensajeSinAsistencia">No hay
+                                    asistencia registrada</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
             {{> layouts/footer }}
         </div>
     </div>
 
     {{> layouts/scripts }}
+
+        <script type="module" src="/js/pages/estudiantes/talleres.js"></script>
 </body>
+
 </html>

@@ -7,18 +7,27 @@ import { initTooltips } from './components/tooltips.js';
 import { initPopovers } from './components/popovers.js';
 import { initFormValidation } from './components/form-validation.js';
 import { initAllDataTables } from './components/datatables.js';
-import { initRoleSession } from './core/roles.js';
+import { ensureAuthenticated, initRoleSession } from './core/roles.js';
 
 // Exponer Bootstrap globalmente para compatibilidad con vistas del equipo
 window.bootstrap = bootstrap;
 
+// Redirigir al login antes de mostrar el CRM si no hay sesión activa
+if (document.readyState !== 'loading') {
+  ensureAuthenticated();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  if (!ensureAuthenticated()) {
+    return;
+  }
+
+  initRoleSession();
   initTooltips();
   initPopovers();
   initSidebar();
   initFormValidation();
   initAllDataTables();
-  initRoleSession();
 
   // Inicializar dropdowns de Bootstrap
   document.querySelectorAll('[data-bs-toggle="dropdown"]').forEach((dropdown) => {

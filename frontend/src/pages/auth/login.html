@@ -1,98 +1,209 @@
 <!DOCTYPE html>
-<html lang="es" class="h-100">
-<head>
+<html lang="es">
+  <head>
     {{> layouts/head pageTitle="Iniciar Sesión" }}
-</head>
-<body class="cefi-auth-page d-flex align-items-center py-4">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-xl-5 col-lg-6 col-md-8 col-sm-11">
-                <div class="text-center mb-4 text-white">
-                    <img src="/assets/brand/logo-cefi-parauniversitario.png" alt="Logo CEFI Parauniversitario" class="cefi-auth-logo mb-3">
-                    <h1 class="font-display mb-0" style="font-size: 2.3rem; letter-spacing: 0.08em;">CEFI SMART CLOSER</h1>
-                    <p class="text-white-50 mb-0">Sistema CRM Institucional · <em>Your Future. Your Choice.</em></p>
-                </div>
-
-                <div class="card cefi-auth-card">
-                    <div class="card-body p-4 p-sm-5">
-                        <h5 class="fw-bold text-cefi-navy mb-1">Inicio de sesión</h5>
-                        <p class="text-muted small mb-4">Ingresa tus credenciales institucionales (M14 · HU-14-04).</p>
-
-                        <div class="alert alert-danger d-none small" id="loginErrorAlert" role="alert">
-                            Usuario o contraseña incorrectos.
-                        </div>
-
-                        <form id="loginForm" novalidate>
-                            <div class="mb-3">
-                                <label for="email" class="form-label fw-medium">Correo electrónico</label>
-                                <input type="email" class="form-control form-control-lg" id="email" placeholder="nombre@ceficr.com" required>
-                                <div class="invalid-feedback">Ingresa un correo electrónico válido.</div>
-                            </div>
-
-                            <div class="mb-3">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <label for="password" class="form-label fw-medium mb-0">Contraseña</label>
-                                    <a href="/pages/auth/forgot-password.html" class="text-decoration-none small">¿Olvidaste tu contraseña?</a>
-                                </div>
-                                <input type="password" class="form-control form-control-lg" id="password" placeholder="••••••••" required autocomplete="current-password">
-                                <div class="invalid-feedback">La contraseña es obligatoria.</div>
-                            </div>
-
-                            <div class="mb-4">
-                                <label for="demoRoleSelect" class="form-label small text-muted mb-1">Perfil de prueba (mientras se conecta Express 5)</label>
-                                <select id="demoRoleSelect" class="form-select form-select-sm">
-                                    <option value="administrador">Administrador — Román Elizondo</option>
-                                    <option value="asesor">Asesor — María Fernanda Solís</option>
-                                    <option value="administrativo">Personal administrativo — Ángel Ramírez</option>
-                                    <option value="direccion">Dirección — José Medrano Molina</option>
-                                </select>
-                            </div>
-
-                            <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">
-                                <i class="fas fa-sign-in-alt me-2"></i>Ingresar al CRM
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-                <div class="text-center mt-4 text-white-50 small">
-                    Centro de Enseñanza y Formación Integral Parauniversitario (CEFI) · Guápiles, Pococí, Limón
-                </div>
+  </head>
+  <body class="cefi-auth-shell">
+    <main class="cefi-auth-split">
+      <!-- Panel izquierdo: Identidad Corporativa CEFI -->
+      <section class="cefi-auth-brand-pane" aria-label="Identidad institucional CEFI">
+        <div>
+          <div class="cefi-auth-logo-wrap">
+            <img
+              src="/assets/brand/logo-cefi-parauniversitario.png"
+              alt="Logo CEFI Parauniversitario"
+              class="cefi-auth-logo-img"
+            >
+            <div>
+              <div class="cefi-auth-brand-title">CEFI SMART CLOSER</div>
+              <div class="cefi-auth-brand-tagline">Your Future. Your Choice.</div>
             </div>
+          </div>
+
+          <div class="cefi-auth-accent-bar"></div>
+
+          <h2 class="cefi-auth-headline">
+            Gestión integral de prospectos, matrícula y permanencia estudiantil.
+          </h2>
+
+          <ul class="cefi-auth-feature-list">
+            <li>
+              <span class="cefi-auth-feature-icon" aria-hidden="true">
+                <i class="fas fa-wand-magic-sparkles"></i>
+              </span>
+              <span>Asesor Inteligente con priorización ponderada y seguimiento oportuno.</span>
+            </li>
+            <li>
+              <span class="cefi-auth-feature-icon" aria-hidden="true">
+                <i class="fas fa-chart-column"></i>
+              </span>
+              <span>Reportería gerencial, control IMAS y analítica geoespacial de Costa Rica.</span>
+            </li>
+            <li>
+              <span class="cefi-auth-feature-icon" aria-hidden="true">
+                <i class="fas fa-shield-halved"></i>
+              </span>
+              <span>Control de acceso por rol y bitácora de auditoría con integridad verificable.</span>
+            </li>
+          </ul>
         </div>
-    </div>
 
-    <script type="module">
-        import { setActiveRole } from '/js/core/roles.js';
+        <div class="cefi-auth-brand-footer">
+          Centro de Enseñanza y Formación Integral Parauniversitario · Guápiles, Pococí, Limón
+        </div>
+      </section>
 
-        document.addEventListener('DOMContentLoaded', () => {
-            const form = document.getElementById('loginForm');
-            const roleSelect = document.getElementById('demoRoleSelect');
-            const emailInput = document.getElementById('email');
-            const passwordInput = document.getElementById('password');
+      <!-- Panel derecho: Formulario de inicio de sesión -->
+      <section class="cefi-auth-form-pane">
+        <div class="cefi-auth-form-box">
+          <!-- Marca compacta para móvil / tableta -->
+          <div class="cefi-auth-mobile-brand">
+            <img
+              src="/assets/brand/logo-cefi-parauniversitario.png"
+              alt="Logo CEFI Parauniversitario"
+              class="mb-2"
+            >
+            <div class="font-display text-cefi-navy fs-2">CEFI SMART CLOSER</div>
+            <div class="small text-muted">CRM Parauniversitario</div>
+          </div>
 
-            const roleEmails = {
-                administrador: 'admin@ceficr.com',
-                asesor: 'asesor@ceficr.com',
-                administrativo: 'registro@ceficr.com',
-                direccion: 'direccion@ceficr.com'
-            };
+          <div class="mb-4">
+            <h1 class="h4 fw-bold text-cefi-navy mb-1">Bienvenido de nuevo</h1>
+            <p class="text-muted small mb-0">
+              Ingresa tus credenciales institucionales para acceder al sistema.
+            </p>
+          </div>
 
-            emailInput.value = roleEmails[roleSelect.value];
-            roleSelect.addEventListener('change', () => {
-                emailInput.value = roleEmails[roleSelect.value];
-            });
+          <!-- Aviso de sesión cerrada por inactividad (HU-14-04 esc. 4) -->
+          <div class="alert alert-info small d-none" id="loginInactivityAlert" role="status">
+            <i class="fas fa-clock me-2"></i>Tu sesión se cerró por inactividad. Inicia sesión
+            nuevamente para continuar.
+          </div>
 
-            form.addEventListener('submit', (event) => {
-                event.preventDefault();
-                if (!form.checkValidity() || !passwordInput.value.trim()) {
-                    form.classList.add('was-validated');
-                    return;
-                }
-                setActiveRole(roleSelect.value);
-                window.location.href = '../../index.html';
-            });
-        });
-    </script>
-</body>
+          <!-- Aviso de error / cuenta deshabilitada / bloqueo -->
+          <div class="alert alert-danger small d-none" id="loginErrorAlert" role="alert"></div>
+
+          <form id="loginForm" novalidate>
+            <div class="mb-3">
+              <label for="loginEmail" class="form-label small fw-semibold text-cefi-navy mb-1">
+                Correo institucional
+              </label>
+              <div class="cefi-auth-input-group">
+                <i class="fas fa-envelope cefi-input-icon" aria-hidden="true"></i>
+                <input
+                  type="email"
+                  class="form-control"
+                  id="loginEmail"
+                  name="email"
+                  placeholder="nombre@ceficr.com"
+                  autocomplete="username"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label
+                  for="loginPassword"
+                  class="form-label small fw-semibold text-cefi-navy mb-0"
+                >
+                  Contraseña
+                </label>
+                <a
+                  href="/pages/auth/forgot-password.html"
+                  class="small text-decoration-none fw-medium"
+                >
+                  ¿Olvidaste tu contraseña?
+                </a>
+              </div>
+              <div class="cefi-auth-input-group">
+                <i class="fas fa-lock cefi-input-icon" aria-hidden="true"></i>
+                <input
+                  type="password"
+                  class="form-control has-toggle"
+                  id="loginPassword"
+                  name="password"
+                  placeholder="••••••••"
+                  autocomplete="current-password"
+                  required
+                >
+                <button
+                  type="button"
+                  class="cefi-password-toggle"
+                  id="togglePasswordBtn"
+                  aria-label="Mostrar u ocultar contraseña"
+                >
+                  <i class="fas fa-eye" id="togglePasswordIcon"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <div class="form-check small mb-0">
+                <input class="form-check-input" type="checkbox" id="rememberEmailCheck">
+                <label class="form-check-label text-muted" for="rememberEmailCheck">
+                  Recordar mi correo
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn cefi-auth-submit w-100" id="loginSubmitBtn">
+              <i class="fas fa-right-to-bracket me-2"></i>Ingresar al CRM
+            </button>
+          </form>
+
+          <!-- Accesos rápidos discretos para demostración por rol (IN02 §5.14) -->
+          <details class="cefi-demo-drawer">
+            <summary>
+              <span>
+                <i class="fas fa-flask me-2 text-primary"></i>Accesos de prueba por rol (clave:
+                <code>cefi2026</code>)
+              </span>
+              <i class="fas fa-chevron-down cefi-chevron"></i>
+            </summary>
+            <div class="cefi-demo-grid" id="demoAccountsGrid">
+              <button
+                type="button"
+                class="cefi-demo-pill"
+                data-demo-email="admin@ceficr.com"
+              >
+                Administrador
+              </button>
+              <button
+                type="button"
+                class="cefi-demo-pill"
+                data-demo-email="asesor@ceficr.com"
+              >
+                Asesor
+              </button>
+              <button
+                type="button"
+                class="cefi-demo-pill"
+                data-demo-email="registro@ceficr.com"
+              >
+                Administrativo
+              </button>
+              <button
+                type="button"
+                class="cefi-demo-pill"
+                data-demo-email="direccion@ceficr.com"
+              >
+                Dirección
+              </button>
+              <button
+                type="button"
+                class="cefi-demo-pill is-disabled-demo"
+                data-demo-email="lvargas@ceficr.com"
+              >
+                Cuenta inactiva
+              </button>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/js/pages/auth/login.js"></script>
+  </body>
 </html>

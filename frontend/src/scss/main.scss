@@ -23,8 +23,14 @@
 
 // Páginas base conservadas
 @import "pages/dashboard";
+@import "pages/login";
 @import "pages/settings";
 @import "pages/users";
+@import "pages/smart-closer";
+@import "pages/prioridad-config";
+@import "pages/reportes";
+@import "pages/whatsapp-inbox";
+@import "pages/mapa";
 
 // Tema corporativo CEFI Smart Closer
 @import "cefi-theme";

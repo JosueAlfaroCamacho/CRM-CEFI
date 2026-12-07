@@ -1,33 +1,126 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
+
 <head>
     {{> layouts/head pageTitle="Prospectos (Leads)" }}
 </head>
+
 <body>
     <div class="dashboard-main-wrapper">
-        {{> layouts/header }}
-        {{> layouts/sidebar activePage="prospectos-lista" }}
+        {{> layouts/header }} {{> layouts/sidebar activePage="prospectos-lista" }}
 
         <div class="dashboard-wrapper">
-            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="asesor,administrativo,administrador">
-                {{> components/module-placeholder
-                    section="Captación y Matrícula"
-                    title="Gestión de Contactos y Prospectos (Leads)"
-                    moduleCode="M01 + M16"
-                    owner="Josué Alfaro"
-                    branch="feat/prospectos-duplicados"
-                    hus="HU-01-01 a HU-01-04 · HU-16-01 · HU-16-03"
-                    priority="Must (Ola 1)"
-                    rolesText="Asesor (CRUD sus prospectos), Personal administrativo y Administrador (solo consulta)"
-                    jsPath="src/js/pages/prospectos/lista.js"
-                    summary="Registro rápido de prospectos con validación en tiempo real de posibles duplicados (teléfono normalizado y nombre similar), búsqueda, filtros y bitácora."
-                    scopeDetail="Incluye formulario de registro rápido con normalización de teléfono (+506/guiones) y coincidencia aproximada de nombre (HU-16-01/16-03), resolución de duplicados (usar existente, persona distinta o cancelar), listado con estado visible y filtros por nombre, teléfono, programa o estado."
-                }}
+            <div class="container-fluid dashboard-content" id="main-content"
+                data-page-roles="asesor,administrativo,administrador">
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <nav aria-label="Ruta de navegación">
+                            <ol class="breadcrumb small mb-1">
+                                <li class="breadcrumb-item"><a href="/index.html">Panel Principal</a></li>
+                                <li class="breadcrumb-item">Captación y Matrícula</li>
+                                <li class="breadcrumb-item active" aria-current="page">Prospectos</li>
+                            </ol>
+                        </nav>
+                        <h1 class="pageheader-title">Gestión de Contactos y Prospectos (Leads)</h1>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <!-- Registro rápido (HU-01-01 / HU-16-01 / HU-16-03) -->
+                    <div class="col-lg-4" data-roles="asesor">
+                        <div class="card">
+                            <div class="card-header bg-white py-3">
+                                <h6 class="mb-0 fw-bold text-cefi-navy">
+                                    <i class="fas fa-user-plus me-2 text-success"></i>Registro rápido
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <form id="prospectoForm" novalidate>
+                                    <div class="mb-3">
+                                        <label for="nombre" class="form-label">Nombre completo *</label>
+                                        <input type="text" class="form-control" id="nombre" name="nombre"
+                                            autocomplete="off" />
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="telefono" class="form-label">Número de contacto *</label>
+                                        <input type="tel" class="form-control" id="telefono" name="telefono"
+                                            placeholder="+506 8888-8888" autocomplete="off" />
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="medioCaptacion" class="form-label">Medio de captación *</label>
+                                        <select class="form-select" id="medioCaptacion" name="medioCaptacion"></select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="programaInteres" class="form-label">Programa de interés *</label>
+                                        <select class="form-select" id="programaInteres"
+                                            name="programaInteres"></select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="fechaPrimerContacto" class="form-label">Fecha del primer contacto
+                                            *</label>
+                                        <input type="date" class="form-control" id="fechaPrimerContacto"
+                                            name="fechaPrimerContacto" />
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fas fa-save me-1"></i>Guardar prospecto
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Listado -->
+                    <div class="col-lg-8">
+                        <div class="card">
+                            <div class="card-header bg-white py-3">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                    <h6 class="mb-0 fw-bold text-cefi-navy">
+                                        <i class="fas fa-list me-2 text-primary"></i>Listado de prospectos
+                                        <span class="badge bg-light text-dark ms-1" id="prospectosContador">0</span>
+                                    </h6>
+                                    <input type="search" id="prospectoBuscar" class="form-control form-control-sm"
+                                        style="width: 280px; max-width: 100%" placeholder="Buscar por nombre o teléfono"
+                                        aria-label="Buscar por nombre o teléfono" />
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <select id="filtroPrograma" class="form-select form-select-sm"
+                                        style="width: 260px; max-width: 100%"
+                                        aria-label="Filtrar por programa de interés"></select>
+                                    <select id="filtroEstado" class="form-select form-select-sm"
+                                        style="width: 200px; max-width: 100%" aria-label="Filtrar por estado"></select>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm"
+                                        id="btnLimpiarFiltros">
+                                        Limpiar filtros
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Nombre</th>
+                                                <th>Teléfono</th>
+                                                <th>Programa</th>
+                                                <th>Medio de captación</th>
+                                                <th>Primer contacto</th>
+                                                <th>Estado</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="prospectosTbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
             {{> layouts/footer }}
         </div>
     </div>
 
     {{> layouts/scripts }}
+    <script type="module" src="/js/pages/prospectos/lista.js"></script>
 </body>
+
 </html>

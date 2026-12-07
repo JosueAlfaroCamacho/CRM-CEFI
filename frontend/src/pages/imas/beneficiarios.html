@@ -1,33 +1,113 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     {{> layouts/head pageTitle="Beneficiarios IMAS" }}
 </head>
+
 <body>
     <div class="dashboard-main-wrapper">
         {{> layouts/header }}
         {{> layouts/sidebar activePage="imas-beneficiarios" }}
 
         <div class="dashboard-wrapper">
-            <div class="container-fluid dashboard-content" id="main-content" data-page-roles="administrativo,direccion,administrador">
-                {{> components/module-placeholder
-                    section="Estudiantes e IMAS"
-                    title="Gestión de Estudiantes Beneficiarios IMAS"
-                    moduleCode="M08"
-                    owner="Diego Quirós"
-                    branch="feat/imas-beneficiarios"
-                    hus="HU-08-01 a HU-08-05"
-                    priority="Must (Ola 1)"
-                    rolesText="Personal administrativo (identificar/retirar marca y consultar), Dirección y Administrador (consulta)"
-                    jsPath="src/js/pages/estudiantes/beneficiarios-imas.js"
-                    summary="Trazabilidad diferenciada de estudiantes beneficiarios IMAS sobre su registro único de matrícula, consulta de proforma vinculada y conteo por estado académico."
-                    scopeDetail="Identifica al estudiante matriculado como beneficiario IMAS sin duplicar expedientes, consulta el vínculo oficial definido en HU-03-03 (sin permitir editar vínculos aquí) y filtra por estado (activo, congelado, desertado, reincorporado) para reportes al IMAS."
-                }}
+            <div class="container-fluid dashboard-content" id="main-content"
+                data-page-roles="administrativo,direccion,administrador">
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <nav aria-label="Ruta de navegación">
+                            <ol class="breadcrumb small mb-1">
+                                <li class="breadcrumb-item"><a href="/index.html">Panel Principal</a></li>
+                                <li class="breadcrumb-item">Estudiantes e IMAS</li>
+                                <li class="breadcrumb-item active" aria-current="page">Gestión de Estudiantes
+                                    Beneficiarios IMAS</li>
+                            </ol>
+                        </nav>
+                        <h1 class="pageheader-title">Gestión de Estudiantes Beneficiarios IMAS</h1>
+                    </div>
+                </div>
+
+                <!-- Identificar / retirar (HU-08-01 y HU-08-05) -->
+                <div class="card mb-3" data-roles="administrativo">
+                    <div class="card-body">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-5">
+                                <label for="selEstudiante" class="form-label">Estudiante</label>
+                                <select class="form-select" id="selEstudiante"></select>
+                            </div>
+                            <div class="col-md-7 d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-primary" id="btnIdentificar">
+                                    <i class="fas fa-user-check me-1"></i>Identificar como beneficiario IMAS
+                                </button>
+                                <button type="button" class="btn btn-outline-danger" id="btnRetirar">Retirar
+                                    identificación</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total por estado (HU-08-04) -->
+                <div class="row g-3 mb-3" id="resumenEstados"></div>
+
+                <!-- Filtro y listado -->
+                <div class="card">
+                    <div class="card-header bg-white py-3">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-md-6">
+                                <h6 class="mb-0 fw-bold text-cefi-navy"><i
+                                        class="fas fa-users me-2 text-success"></i>Beneficiarios IMAS</h6>
+                            </div>
+                            <div class="col-md-4 ms-auto">
+                                <label for="filtroEstado" class="visually-hidden">Estado académico</label>
+                                <select class="form-select" id="filtroEstado"></select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Estudiante</th>
+                                        <th>Programa</th>
+                                        <th>Grupo</th>
+                                        <th>Estado</th>
+                                        <th>Proforma vinculada</th>
+                                        <th class="text-end">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyBeneficiarios"></tbody>
+                            </table>
+                        </div>
+                        <p class="text-muted text-center py-4 mb-0 d-none" id="mensajeVacio"></p>
+                    </div>
+                </div>
+
+                <!-- Expediente (HU-08-02 y HU-08-03) -->
+                <div class="modal fade" id="modalExpediente" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="expedienteTitulo">Expediente</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Cerrar"></button>
+                            </div>
+                            <div class="modal-body" id="expedienteCuerpo"></div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-primary me-auto" id="btnAsociar"
+                                    data-roles="administrativo">Asociar proforma</button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
             {{> layouts/footer }}
         </div>
     </div>
 
     {{> layouts/scripts }}
+        <script type="module" src="/js/pages/estudiantes/beneficiarios-imas.js"></script>
 </body>
+
 </html>
